@@ -35,10 +35,8 @@ blocked:
   # remains blocked on the pre-submission checklist in paper/jors/README.md.
   correspondence_postal_address_if_required: null
   funding_statement: >-
-    Declared in the manuscript: no research funding; the project was partially
-    refined during the Zhijisong Minicamp2026 hackathon, AI+Life Science track
-    champion, prize a 500-CNY JD.com E-card (competition award, not research
-    funding).
+    Declared in the manuscript: the author received no external funding for
+    this work.
   contributor_roles: >-
     Aria Chen (legal name Jiajie Chen) is the sole author and performed all
     CRediT roles, as declared in the manuscript.

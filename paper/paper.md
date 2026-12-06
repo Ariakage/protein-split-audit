@@ -183,7 +183,5 @@ will be adapted to JOSS policy if submitted once eligibility criteria are met.
 
 The author thanks the maintainers of UniProt, MMseqs2, ESM-2, and scikit-learn, and the
 independent reviewer (GitHub user urntt) who completed the clean-checkout reproduction recorded in
-GitHub issue #7. No research funding supported this work; the project was partially refined during
-the Zhijisong Minicamp2026 hackathon (AI+Life Science track champion; prize: a 500-CNY JD.com
-E-card, a competition award rather than research funding). Aria Chen is the sole author and
-declares no competing interests.
+GitHub issue #7. The author received no external funding for this work. Aria Chen is the sole
+author and declares no competing interests.

@@ -74,7 +74,7 @@ ProteinSplitAudit demonstrates how leakage control can be represented as a revie
 
 ## Funding Statement
 
-No research funding supported this work. The project was partially refined during the Zhijisong Minicamp2026 hackathon (AI+Life Science track champion; prize: a 500-CNY JD.com E-card). This is a competition award, not research funding.
+The author received no external funding for this work.
 
 ## Competing Interests
 
