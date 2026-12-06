@@ -1,0 +1,3499 @@
+%% =============================================================================
+%% style/healthcard.sty — AkaTechReport Health-Card / Header-Card Academic Style
+%% =============================================================================
+%% Version       : v1.2 (English / Chinese / Bilingual Modes + Rich Metadata)
+%% Default Theme : akatechreport (#5BCEFA Sky Cyan, #F5A9B8 Blossom Pink, #FFFFFF)
+%%                 + 6 built-in themes (claude, apple, ocean, sage, lavender, mono)
+%%                 & one-line custom hex theming via \hcsettheme{primary=..., accent=...}.
+%% Languages     : lang=en        Pure English (default; 100% pdfLaTeX / arXiv
+%%                                Type 1 safe, zero CJK overhead).
+%%                 lang=zh        Pure Chinese (XeLaTeX/LuaLaTeX via TeX Live
+%%                                FandolSong/FandolHei/FandolKai, plus pdfLaTeX
+%%                                CJKutf8 fallback).
+%%                 lang=bilingual Chinese + English bilingual Header Card,
+%%                                paired prose helpers & localized UI chrome.
+%% Engine        : Uses ONLY TeX Live built-in packages. ZERO -shell-escape.
+%% Layout        : Native ACM acmart ([sigconf, nonacm] two-column or 1-column),
+%%                 plus standard article class fallback. All layout widths use
+%%                 relative units (\textwidth, \linewidth).
+%% =============================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/healthcard}[2026/11/21 v1.2 AkaTechReport Multilingual Paper Template]
+
+%% -----------------------------------------------------------------------------
+%% 1. Package Options (via xkeyval, built into TeX Live & acmart)
+%% -----------------------------------------------------------------------------
+\RequirePackage{iftex}
+\RequirePackage{xkeyval}
+\RequirePackage{etoolbox}
+\RequirePackage{xstring}
+
+\newif\ifhc@orcid@official \hc@orcid@officialfalse
+\newif\ifhc@ribbon@gradient \hc@ribbon@gradienttrue
+\newif\ifhc@ribbon@stripe \hc@ribbon@stripefalse
+\newif\ifhc@ribbon@none \hc@ribbon@nonefalse
+\newif\ifhc@accent@flip \hc@accent@flipfalse
+\newif\ifhc@header@clean \hc@header@cleanfalse
+\newif\ifhc@theme@apple \hc@theme@applefalse
+\newif\ifhc@theme@claude \hc@theme@claudefalse
+\newif\ifhc@layout@healthcard \hc@layout@healthcardtrue
+\newif\ifhc@acmart \hc@acmartfalse
+
+%% Language mode flags (default: pure English)
+\newif\ifhc@lang@en \hc@lang@entrue
+\newif\ifhc@lang@zh \hc@lang@zhfalse
+\newif\ifhc@lang@bi \hc@lang@bifalse
+\newif\ifhc@cjk \hc@cjkfalse
+\newif\ifhc@bi@enzh \hc@bi@enzhfalse
+
+\def\hc@themename{akatechreport}
+\def\hc@cjkfontset{fandol}
+
+\@ifclassloaded{acmart}{\hc@acmarttrue}{\hc@acmartfalse}
+
+\DeclareOptionX{theme}[akatechreport]{\def\hc@themename{#1}}
+\DeclareOptionX{lang}[en]{%
+  \hc@lang@enfalse\hc@lang@zhfalse\hc@lang@bifalse\hc@cjkfalse
+  \IfStrEqCase{#1}{%
+    {zh}{\hc@lang@zhtrue\hc@cjktrue}%
+    {cn}{\hc@lang@zhtrue\hc@cjktrue}%
+    {bilingual}{\hc@lang@bitrue\hc@cjktrue}%
+    {bi}{\hc@lang@bitrue\hc@cjktrue}%
+    {zh-en}{\hc@lang@bitrue\hc@cjktrue\hc@bi@enzhfalse}%
+    {en-zh}{\hc@lang@bitrue\hc@cjktrue\hc@bi@enzhtrue}%
+  }[\hc@lang@entrue]%
+}
+\DeclareOptionX{biorder}[zh-en]{%
+  \IfStrEq{#1}{en-zh}{\hc@bi@enzhtrue}{\hc@bi@enzhfalse}%
+}
+\DeclareOptionX{cjkfont}[fandol]{\def\hc@cjkfontset{#1}}
+\DeclareOptionX{orcid}[brand]{%
+  \IfStrEq{#1}{official}{\hc@orcid@officialtrue}{\hc@orcid@officialfalse}%
+}
+\DeclareOptionX{ribbon}[gradient]{%
+  \hc@ribbon@gradientfalse\hc@ribbon@stripefalse\hc@ribbon@nonefalse
+  \IfStrEq{#1}{stripe}{\hc@ribbon@stripetrue}{%
+    \IfStrEq{#1}{none}{\hc@ribbon@nonetrue}{\hc@ribbon@gradienttrue}%
+  }%
+}
+\DeclareOptionX{accent}[blue]{%
+  \IfStrEq{#1}{pink}{\hc@accent@fliptrue}{\hc@accent@flipfalse}%
+}
+\DeclareOptionX{headerstyle}[layered]{%
+  \IfStrEq{#1}{clean}{\hc@header@cleantrue}{\hc@header@cleanfalse}%
+}
+\ProcessOptionsX\relax
+
+%% -----------------------------------------------------------------------------
+%% 2. Standard TeX Live Packages & Engine-Aware CJK Typography (Zero -shell-escape)
+%% -----------------------------------------------------------------------------
+\ifhc@acmart
+  %% acmart already loads: geometry, xcolor, hyperref, booktabs, caption,
+  %% fancyhdr, microtype, amsmath, amsthm, natbib, libertine, zi4, newtxmath
+  %% (or fontspec + unicode-math + OpenType libertine under XeTeX/LuaTeX),
+  %% environ, graphicx, balance.
+  %% Prefer acmart's built-in pbalance over balance.sty to prevent orphaned References headings on balanced last pages
+  \IfFileExists{pbalance.sty}{%
+    \@ifundefined{if@ACM@pbalance}{}{\@ACM@pbalancetrue\@ACM@balancefalse}%
+  }{}%
+  \ifXeTeX
+    \microtypesetup{protrusion=true}
+  \else
+    \microtypesetup{protrusion=true, expansion=true}
+  \fi
+\else
+  \ifPDFTeX
+    \RequirePackage[T1]{fontenc}
+    \RequirePackage[utf8]{inputenc}
+    \RequirePackage{amsmath, amsthm}
+    \RequirePackage[tt=false, type1=true]{libertine}
+    \RequirePackage[varqu]{zi4}
+    \RequirePackage[libertine]{newtxmath}
+    \RequirePackage[protrusion=true, expansion=true]{microtype}
+  \else
+    \RequirePackage{amsmath, amsthm}
+    \RequirePackage{fontspec}
+    \RequirePackage[tt=false]{libertine}
+    \RequirePackage[varqu]{zi4}
+    \ifXeTeX
+      \RequirePackage[protrusion=true]{microtype}
+    \else
+      \RequirePackage[protrusion=true, expansion=true]{microtype}
+    \fi
+  \fi
+  \RequirePackage[
+    letterpaper,
+    top=0.8in, bottom=0.88in,
+    left=0.72in, right=0.72in,
+    columnsep=0.28in,
+    headheight=20pt, headsep=12pt, footskip=24pt
+  ]{geometry}
+  \RequirePackage{xcolor}
+  \RequirePackage{graphicx}
+  \RequirePackage{booktabs}
+  \RequirePackage{caption}
+  \RequirePackage{fancyhdr}
+  \RequirePackage{environ}
+  \RequirePackage[numbers, sort&compress]{natbib}
+  \RequirePackage{balance}
+  \RequirePackage[bookmarksnumbered, unicode]{hyperref}
+\fi
+
+%% Engine-aware Chinese typography (loaded ONLY when lang=zh or lang=bilingual)
+\ifhc@cjk
+  \ifXeTeX
+    \RequirePackage[CJKchecksingle, AutoFakeSlant=0.16]{xeCJK}
+    \xeCJKsetup{%
+      PunctStyle=quanjiao,
+      AllowBreakBetweenPuncts=true,
+      CJKecglue={\hskip 0.22em plus 0.08em minus 0.05em}
+    }
+    \newcommand{\hc@setxecjk@fandol}{%
+      \setCJKmainfont[%
+        Scale=0.92,
+        BoldFont=FandolSong-Bold.otf,
+        ItalicFont=FandolKai-Regular.otf,
+        BoldItalicFont=FandolSong-Bold.otf
+      ]{FandolSong-Regular.otf}%
+      \setCJKsansfont[%
+        Scale=0.92,
+        BoldFont=FandolHei-Bold.otf,
+        ItalicFont=FandolHei-Regular.otf,
+        BoldItalicFont=FandolHei-Bold.otf
+      ]{FandolHei-Regular.otf}%
+      \setCJKmonofont[%
+        Scale=0.90,
+        BoldFont=FandolHei-Regular.otf
+      ]{FandolFang-Regular.otf}%
+    }
+    \IfStrEqCase{\hc@cjkfontset}{%
+      {none}{}%
+      {mac}{%
+        \setCJKmainfont[Scale=0.92, BoldFont=Songti SC Bold, ItalicFont=Kaiti SC Regular, BoldItalicFont=Kaiti SC Bold]{Songti SC Regular}%
+        \setCJKsansfont[Scale=0.92, BoldFont=PingFang SC Semibold]{PingFang SC Regular}%
+        \setCJKmonofont[Scale=0.90]{STFangsong}%
+      }%
+      {windows}{%
+        \setCJKmainfont[Scale=0.92, AutoFakeBold=2.2, ItalicFont=KaiTi]{SimSun}%
+        \setCJKsansfont[Scale=0.92, AutoFakeBold=2.0]{Microsoft YaHei}%
+        \setCJKmonofont[Scale=0.90]{FangSong}%
+      }%
+      {ubuntu}{%
+        \setCJKmainfont[Scale=0.92, BoldFont=Noto Serif CJK SC Bold]{Noto Serif CJK SC}%
+        \setCJKsansfont[Scale=0.92, BoldFont=Noto Sans CJK SC Bold]{Noto Sans CJK SC}%
+        \setCJKmonofont[Scale=0.90]{Noto Sans Mono CJK SC}%
+      }%
+    }[\hc@setxecjk@fandol]
+  \else\ifLuaTeX
+    \RequirePackage{luatexja-fontspec}
+    \newcommand{\hc@setluacjk@fandol}{%
+      \setmainjfont[Scale=0.92, BoldFont=FandolSong-Bold.otf, ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}%
+      \setsansjfont[Scale=0.92, BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}%
+      \setmonojfont[Scale=0.90]{FandolFang-Regular.otf}%
+    }
+    \IfStrEqCase{\hc@cjkfontset}{%
+      {none}{}%
+      {mac}{%
+        \setmainjfont[Scale=0.92, BoldFont=Songti SC Bold, ItalicFont=Kaiti SC Regular]{Songti SC Regular}%
+        \setsansjfont[Scale=0.92, BoldFont=PingFang SC Semibold]{PingFang SC Regular}%
+        \setmonojfont[Scale=0.90]{STFangsong}%
+      }%
+    }[\hc@setluacjk@fandol]
+  \else
+    %% pdfLaTeX fallback via TeX Live built-in CJKutf8 + Arphic Type 1 gbsn
+    \RequirePackage{CJKutf8}
+    \AtEndPreamble{\hc@sync@pdfmetadata}
+    \AddToHook{begindocument/end}{\begin{CJK*}{UTF8}{gbsn}}
+    \AddToHook{enddocument}{\clearpage\end{CJK*}}
+  \fi\fi
+  %% Comfortable inter-line rhythm for article class (acmart forbids \linespread)
+  \ifhc@acmart\else
+    \ifhc@lang@zh
+      \linespread{1.15}
+    \else
+      \linespread{1.06}
+    \fi
+  \fi
+\fi
+
+%% Uppercase helper: uppercase Latin labels in Health-Card & Claude EN modes; Title Case on Apple
+\newcommand{\hc@maybecaps}[1]{%
+  \ifhc@theme@apple
+    #1%
+  \else
+    \ifhc@lang@en\MakeUppercase{#1}\else#1\fi
+  \fi
+}
+
+%% Mainstream TeX Live packages for cards, tables, icons, code, algorithms & plots
+\RequirePackage{needspace}
+\RequirePackage{colortbl}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{multirow}
+\RequirePackage{enumitem}
+\RequirePackage{fontawesome5}
+\RequirePackage{tikz}
+\usetikzlibrary{calc, positioning, shadings, shapes.geometric, arrows.meta, fit, backgrounds, svg.path}
+\RequirePackage{orcidlink}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins, breakable, listings, theorems}
+\RequirePackage{listings}
+\RequirePackage{algpseudocode}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+%% Default search path for figures & logos
+\graphicspath{{figures/}}
+
+%% Smooth narrow two-column line breaking alongside microtype
+\emergencystretch=1.35em
+\tolerance=1200
+\hbadness=1500
+
+%% -----------------------------------------------------------------------------
+%% 3. Localized UI Labels & Defaults (Auto-Switched by lang=en|zh|bilingual)
+%% -----------------------------------------------------------------------------
+\ifhc@lang@zh
+  \def\hc@lbl@report{技术报告}
+  \def\hc@lbl@abstract{摘要}
+  \def\hc@lbl@abstractzh{摘要}
+  \def\hc@lbl@keywords{关键词}
+  \def\hc@lbl@keywordszh{关键词}
+  \def\hc@lbl@figure{图}
+  \def\hc@lbl@table{表}
+  \def\hc@lbl@listing{代码清单}
+  \def\hc@lbl@algorithm{算法}
+  \def\hc@lbl@alginput{输入：}
+  \def\hc@lbl@algoutput{输出：}
+  \def\hc@lbl@theorem{定理}
+  \def\hc@lbl@definition{定义}
+  \def\hc@lbl@proposition{命题}
+  \def\hc@lbl@thmterm{}
+  \def\hc@lbl@references{参考文献}
+  \def\hc@lbl@orcidlist{作者 ORCID 标识}
+  \def\hc@lbl@envcard{实验与运行环境}
+  \def\hc@lbl@card{核心要点}
+  \def\hc@lbl@pinkcard{关键发现}
+  \def\hc@lbl@note{实现说明}
+  \def\hc@lbl@caveat{局限与注意事项}
+\else\ifhc@lang@bi
+  \def\hc@lbl@report{技术报告 \textperiodcentered\ Technical Report}
+  \def\hc@lbl@abstract{ABSTRACT}
+  \def\hc@lbl@abstractzh{摘要}
+  \def\hc@lbl@keywords{KEYWORDS}
+  \def\hc@lbl@keywordszh{关键词}
+  \def\hc@lbl@figure{图 / Fig.}
+  \def\hc@lbl@table{表 / Table}
+  \def\hc@lbl@listing{代码清单 / Listing}
+  \def\hc@lbl@algorithm{算法 / Algorithm}
+  \def\hc@lbl@alginput{Input:}
+  \def\hc@lbl@algoutput{Output:}
+  \def\hc@lbl@theorem{定理 / Theorem}
+  \def\hc@lbl@definition{定义 / Definition}
+  \def\hc@lbl@proposition{命题 / Proposition}
+  \def\hc@lbl@thmterm{.}
+  \def\hc@lbl@references{参考文献 \textperiodcentered\ References}
+  \def\hc@lbl@orcidlist{作者 ORCID 标识 \textperiodcentered\ Author ORCID Identifiers}
+  \def\hc@lbl@envcard{实验与运行环境 \textperiodcentered\ Experimental Environment}
+  \def\hc@lbl@card{核心要点 \textperiodcentered\ Key Takeaway}
+  \def\hc@lbl@pinkcard{关键发现 \textperiodcentered\ Key Finding}
+  \def\hc@lbl@note{实现说明 \textperiodcentered\ Implementation Note}
+  \def\hc@lbl@caveat{局限与注意 \textperiodcentered\ Caveat \& Limitation}
+\else
+  \def\hc@lbl@report{Technical Report}
+  \def\hc@lbl@abstract{ABSTRACT}
+  \def\hc@lbl@abstractzh{摘要}
+  \def\hc@lbl@keywords{KEYWORDS}
+  \def\hc@lbl@keywordszh{关键词}
+  \def\hc@lbl@figure{Figure}
+  \def\hc@lbl@table{Table}
+  \def\hc@lbl@listing{Listing}
+  \def\hc@lbl@algorithm{Algorithm}
+  \def\hc@lbl@alginput{Input:}
+  \def\hc@lbl@algoutput{Output:}
+  \def\hc@lbl@theorem{Theorem}
+  \def\hc@lbl@definition{Definition}
+  \def\hc@lbl@proposition{Proposition}
+  \def\hc@lbl@thmterm{.}
+  \def\hc@lbl@references{References}
+  \def\hc@lbl@orcidlist{Author ORCID Identifiers}
+  \def\hc@lbl@envcard{Experimental Environment}
+  \def\hc@lbl@card{Key Takeaway}
+  \def\hc@lbl@pinkcard{Key Finding}
+  \def\hc@lbl@note{Implementation Note}
+  \def\hc@lbl@caveat{Caveat \& Limitation}
+\fi\fi
+
+%% -----------------------------------------------------------------------------
+%% 4. Semantic Color System & One-Click Theme Engine
+%% -----------------------------------------------------------------------------
+%% Constant surfaces, neutral inks, and Note/Caveat accents (B&W print-safe)
+\definecolor{hcWhite}{HTML}{FFFFFF}
+\definecolor{hcSurface}{HTML}{FFFFFF}
+\definecolor{hcInk}{HTML}{1A2433}
+\definecolor{hcMuted}{HTML}{3F5062}
+\definecolor{hcCodeNum}{HTML}{445567}
+\definecolor{hcOrcidGreen}{HTML}{A6CE39}
+
+%% Neutral Slate-Gray Note palette (hardware specs, engineering notes)
+\definecolor{hcNoteBg}{HTML}{F3F6F9}
+\definecolor{hcNoteBorder}{HTML}{C4CFD9}
+\definecolor{hcNoteBar}{HTML}{64788C}
+\definecolor{hcNoteDark}{HTML}{243342}
+\definecolor{hcNoteDeep}{HTML}{46596B}
+
+%% Warm Amber Caveat palette (limitations, pitfalls, safety caveats)
+\definecolor{hcCaveatBg}{HTML}{FDF8EE}
+\definecolor{hcCaveatBorder}{HTML}{E3C794}
+\definecolor{hcCaveatBar}{HTML}{CF902B}
+\definecolor{hcCaveatDark}{HTML}{66420C}
+\definecolor{hcCaveatDeep}{HTML}{8A5B14}
+
+%% Rebuild gradient shadings, semantic chrome roles & ORCID color whenever a theme is applied
+\newcommand{\hc@refresh@theme@assets}{%
+  \ifhc@accent@flip
+    \colorlet{hc@tmp}{hcPrimary}
+    \colorlet{hcPrimary}{hcAccent}
+    \colorlet{hcAccent}{hc@tmp}
+    \colorlet{hc@tmp}{hcPrimaryBg}
+    \colorlet{hcPrimaryBg}{hcAccentBg}
+    \colorlet{hcAccentBg}{hc@tmp}
+    \colorlet{hc@tmp}{hcPrimarySoft}
+    \colorlet{hcPrimarySoft}{hcAccentSoft}
+    \colorlet{hcAccentSoft}{hc@tmp}
+    \colorlet{hc@tmp}{hcPrimaryBorder}
+    \colorlet{hcPrimaryBorder}{hcAccentBorder}
+    \colorlet{hcAccentBorder}{hc@tmp}
+    \colorlet{hc@tmp}{hcPrimaryDeep}
+    \colorlet{hcPrimaryDeep}{hcAccentDeep}
+    \colorlet{hcAccentDeep}{hc@tmp}
+    \colorlet{hc@tmp}{hcPrimaryDark}
+    \colorlet{hcPrimaryDark}{hcAccentDark}
+    \colorlet{hcAccentDark}{hc@tmp}
+  \fi
+  %% Backwards-compatible aliases (automatically follow active theme!)
+  \colorlet{hcBlue}{hcPrimary}
+  \colorlet{hcBlueBg}{hcPrimaryBg}
+  \colorlet{hcBlueSoft}{hcPrimarySoft}
+  \colorlet{hcBlueBorder}{hcPrimaryBorder}
+  \colorlet{hcBlueDeep}{hcPrimaryDeep}
+  \colorlet{hcBlueDark}{hcPrimaryDark}
+  \colorlet{hcPink}{hcAccent}
+  \colorlet{hcPinkBg}{hcAccentBg}
+  \colorlet{hcPinkSoft}{hcAccentSoft}
+  \colorlet{hcPinkBorder}{hcAccentBorder}
+  \colorlet{hcPinkDeep}{hcAccentDeep}
+  \colorlet{hcPinkDark}{hcAccentDark}
+  \colorlet{hcSecondary}{hcAccent}
+  \colorlet{hcSecondaryBg}{hcAccentBg}
+  \colorlet{hcSecondarySoft}{hcAccentSoft}
+  \colorlet{hcSecondaryBorder}{hcAccentBorder}
+  \colorlet{hcSecondaryDeep}{hcAccentDeep}
+  \colorlet{hcSecondaryDark}{hcAccentDark}
+  \colorlet{hcLinkBlue}{hcLinkColor}
+  \colorlet{hcCiteBlue}{hcCiteColor}
+  \colorlet{hcUrlPink}{hcUrlColor}
+  %% Semantic Chrome Roles (Apple.com / Anthropic.com vs Health-Card UI)
+  \ifhc@theme@apple
+    \definecolor{hcInk}{HTML}{1D1D1F}%
+    \definecolor{hcMuted}{HTML}{6E6E73}%
+    \definecolor{hcSkyBlue}{HTML}{2997FF}%
+    \definecolor{hcCodeNum}{HTML}{8E8E93}%
+    \definecolor{hcAlgNum}{HTML}{6E6E73}%
+    \definecolor{hcSysRed}{HTML}{FF5F56}%
+    \definecolor{hcSysYellow}{HTML}{FFBD2E}%
+    \definecolor{hcSysGreen}{HTML}{27C93F}%
+    \definecolor{hcNoteBg}{HTML}{F5F5F7}%
+    \definecolor{hcNoteBorder}{HTML}{D2D2D7}%
+    \definecolor{hcNoteBar}{HTML}{6E6E73}%
+    \definecolor{hcNoteDark}{HTML}{1D1D1F}%
+    \definecolor{hcNoteDeep}{HTML}{48484D}%
+    \definecolor{hcCaveatBg}{HTML}{FFF8E6}%
+    \definecolor{hcCaveatBorder}{HTML}{E5CE99}%
+    \definecolor{hcCaveatBar}{HTML}{B27B00}%
+    \definecolor{hcCaveatDark}{HTML}{5C3C04}%
+    \definecolor{hcCaveatDeep}{HTML}{8A5A00}%
+    \definecolor{hcAppleRuleHeavy}{HTML}{8E8E93}%
+    \definecolor{hcNavRule}{HTML}{E5E5EA}%
+    \colorlet{hcTertiary}{hcPrimary}%
+    \colorlet{hcTertiaryDeep}{hcPrimaryDeep}%
+    \colorlet{hcHeaderBg}{hcSurface}%
+    \colorlet{hcHeaderBorder}{hcLine}%
+    \colorlet{hcAbstractBorder}{hcLine}%
+    \colorlet{hcAbstractBar}{hcLine}%
+    \colorlet{hcReportPillBg}{hcPrimarySoft}%
+    \colorlet{hcReportPillBorder}{hcPrimaryBorder}%
+    \colorlet{hcReportPillInk}{hcPrimaryDeep}%
+    \colorlet{hcBadgePillBg}{hcCanvas}%
+    \colorlet{hcBadgePillBorder}{hcLine}%
+    \colorlet{hcBadgePillInk}{hcMuted}%
+    \colorlet{hcSecNumBg}{hcCanvas}%
+    \colorlet{hcSecNumBorder}{hcLine}%
+    \colorlet{hcSecNumInk}{hcMuted}%
+    \colorlet{hcCardBg}{hcCanvas}%
+    \colorlet{hcCardBorder}{hcLine}%
+    \colorlet{hcPinkCardBg}{hcCanvas}%
+    \colorlet{hcPinkCardBorder}{hcLine}%
+    \colorlet{hcTableHeadBg}{hcSurface}%
+    \colorlet{hcTableRule}{hcNavRule}%
+    \colorlet{hcTableHeavyRule}{hcAppleRuleHeavy}%
+    %% apple.com Stage Black Dark Blocks (#000000 + Sky Blue #2997FF)
+    \definecolor{hcCodeBg}{HTML}{000000}%
+    \definecolor{hcCodeTitleBg}{HTML}{141416}%
+    \definecolor{hcCodeTitleText}{HTML}{FFFFFF}%
+    \definecolor{hcCodeRule}{HTML}{2C2C2E}%
+    \definecolor{hcCodeText}{HTML}{FFFFFF}%
+    \definecolor{hcCodeKw}{HTML}{4DA6FF}%
+    \definecolor{hcCodeKwTwo}{HTML}{70D7FF}%
+    \definecolor{hcCodeStr}{HTML}{7CE896}%
+    \definecolor{hcCodeCom}{HTML}{A1A1A6}%
+    \definecolor{hcCodeHlOneBg}{HTML}{123254}%
+    \colorlet{hcCodeHlOneBar}{hcSkyBlue}%
+    \definecolor{hcCodeHlTwoBg}{HTML}{232832}%
+    \colorlet{hcCodeHlTwoBar}{hcCodeCom}%
+    \definecolor{hcEnvInk}{HTML}{F5F5F7}%
+    \definecolor{hcEnvMuted}{HTML}{A1A1A6}%
+    \colorlet{hcEnvIcon}{hcSkyBlue}%
+    \colorlet{hcEnvTitleText}{hcCodeTitleText}%
+    \colorlet{hcAlgTitleBg}{hcNavRule}%
+    \colorlet{hcPagePillBg}{hcSurface}%
+    \colorlet{hcPagePillBorder}{hcSurface}%
+    \colorlet{hcPagePillInk}{hcMuted}%
+  \else\ifhc@theme@claude
+    \definecolor{hcInk}{HTML}{141413}%
+    \definecolor{hcMuted}{HTML}{5E5D59}%
+    \definecolor{hcCodeNum}{HTML}{7C7A72}%
+    \definecolor{hcAlgNum}{HTML}{5E5D59}%
+    %% Official Anthropic 3-accent palette: #D97757 Terracotta, #6A9BCC Slate Blue, #788C5D Sage
+    \definecolor{hcTertiary}{HTML}{788C5D}%
+    \definecolor{hcTertiaryDeep}{HTML}{4B5C36}%
+    %% Warm Sage-Stone Note card & Ochre Caveat
+    \definecolor{hcNoteBg}{HTML}{F0F2EC}%
+    \definecolor{hcNoteBorder}{HTML}{CDD3C2}%
+    \definecolor{hcNoteBar}{HTML}{788C5D}%
+    \definecolor{hcNoteDark}{HTML}{334022}%
+    \definecolor{hcNoteDeep}{HTML}{4B5C36}%
+    \definecolor{hcCaveatBg}{HTML}{FBF4E6}%
+    \definecolor{hcCaveatBorder}{HTML}{E6CE9E}%
+    \definecolor{hcCaveatBar}{HTML}{C48323}%
+    \definecolor{hcCaveatDark}{HTML}{66420C}%
+    \definecolor{hcCaveatDeep}{HTML}{8A5B14}%
+    %% Warm Parchment & Oatmeal Editorial Surface Hierarchy
+    \definecolor{hcHeaderBg}{HTML}{F5F4ED}%
+    \colorlet{hcHeaderBorder}{hcLine}%
+    \colorlet{hcAbstractBorder}{hcLine}%
+    \colorlet{hcAbstractBar}{hcPrimary}%
+    \colorlet{hcReportPillBg}{hcPrimarySoft}%
+    \colorlet{hcReportPillBorder}{hcPrimaryBorder}%
+    \colorlet{hcReportPillInk}{hcPrimaryDark}%
+    \colorlet{hcBadgePillBg}{hcInk}%
+    \colorlet{hcBadgePillBorder}{hcInk}%
+    \colorlet{hcBadgePillInk}{hcCanvas}%
+    \colorlet{hcSecNumBg}{hcPrimarySoft}%
+    \colorlet{hcSecNumBorder}{hcPrimaryBorder}%
+    \colorlet{hcSecNumInk}{hcPrimaryDeep}%
+    \definecolor{hcCardBg}{HTML}{F0EEE6}%
+    \colorlet{hcCardBorder}{hcLine}%
+    \definecolor{hcPinkCardBg}{HTML}{F7EDE8}%
+    \definecolor{hcPinkCardBorder}{HTML}{E3C7BA}%
+    \colorlet{hcTableHeadBg}{hcCardBg}%
+    \colorlet{hcTableRule}{hcLine}%
+    \colorlet{hcTableHeavyRule}{hcInk}%
+    %% Claude.ai / Anthropic.com Obsidian Dark Artifact Code Block (#141413)
+    \definecolor{hcCodeBg}{HTML}{141413}%
+    \definecolor{hcCodeTitleBg}{HTML}{1F1F1D}%
+    \definecolor{hcCodeTitleText}{HTML}{FAF9F5}%
+    \definecolor{hcCodeRule}{HTML}{2E2D2A}%
+    \definecolor{hcCodeText}{HTML}{FAF9F5}%
+    \definecolor{hcCodeKw}{HTML}{E88B6E}%
+    \definecolor{hcCodeKwTwo}{HTML}{A7BE89}%
+    \definecolor{hcCodeStr}{HTML}{9AC2EA}%
+    \definecolor{hcCodeCom}{HTML}{9C9A92}%
+    \definecolor{hcCodeHlOneBg}{HTML}{38231C}%
+    \colorlet{hcCodeHlOneBar}{hcPrimary}%
+    \definecolor{hcCodeHlTwoBg}{HTML}{222D38}%
+    \colorlet{hcCodeHlTwoBar}{hcAccent}%
+    \colorlet{hcEnvInk}{hcInk}%
+    \colorlet{hcEnvMuted}{hcMuted}%
+    \colorlet{hcEnvIcon}{hcPrimaryDeep}%
+    \colorlet{hcEnvTitleText}{hcInk}%
+    \colorlet{hcAlgTitleBg}{hcCardBg}%
+    \colorlet{hcPagePillBg}{hcSurface}%
+    \colorlet{hcPagePillBorder}{hcSurface}%
+    \colorlet{hcPagePillInk}{hcMuted}%
+  \else
+    \definecolor{hcInk}{HTML}{1A2433}%
+    \definecolor{hcMuted}{HTML}{3F5062}%
+    \definecolor{hcCodeNum}{HTML}{445567}%
+    \colorlet{hcAlgNum}{hcCodeNum}%
+    \definecolor{hcNoteBg}{HTML}{F3F6F9}%
+    \definecolor{hcNoteBorder}{HTML}{C4CFD9}%
+    \definecolor{hcNoteBar}{HTML}{64788C}%
+    \definecolor{hcNoteDark}{HTML}{243342}%
+    \definecolor{hcNoteDeep}{HTML}{46596B}%
+    \definecolor{hcCaveatBg}{HTML}{FDF8EE}%
+    \definecolor{hcCaveatBorder}{HTML}{E3C794}%
+    \definecolor{hcCaveatBar}{HTML}{CF902B}%
+    \definecolor{hcCaveatDark}{HTML}{66420C}%
+    \definecolor{hcCaveatDeep}{HTML}{8A5B14}%
+    \colorlet{hcTertiary}{hcPrimary}%
+    \colorlet{hcTertiaryDeep}{hcPrimary}%
+    \colorlet{hcHeaderBg}{hcPrimaryBg!75!hcSurface}%
+    \colorlet{hcHeaderBorder}{hcPrimaryBorder}%
+    \colorlet{hcAbstractBorder}{hcLine}%
+    \colorlet{hcAbstractBar}{hcAccent}%
+    \colorlet{hcReportPillBg}{hcPrimarySoft}%
+    \colorlet{hcReportPillBorder}{hcPrimaryBorder}%
+    \colorlet{hcReportPillInk}{hcPrimaryDark}%
+    \colorlet{hcBadgePillBg}{hcAccentSoft}%
+    \colorlet{hcBadgePillBorder}{hcAccentBorder}%
+    \colorlet{hcBadgePillInk}{hcAccentDark}%
+    \colorlet{hcSecNumBg}{hcPrimarySoft}%
+    \colorlet{hcSecNumBorder}{hcPrimaryBorder}%
+    \colorlet{hcSecNumInk}{hcPrimaryDark}%
+    \colorlet{hcCardBg}{hcPrimaryBg!68!hcSurface}%
+    \colorlet{hcCardBorder}{hcPrimaryBorder}%
+    \colorlet{hcPinkCardBg}{hcAccentBg!78!hcSurface}%
+    \colorlet{hcPinkCardBorder}{hcAccentBorder}%
+    \colorlet{hcTableHeadBg}{hcPrimaryBg}%
+    \colorlet{hcTableRule}{hcPrimaryBorder}%
+    \colorlet{hcTableHeavyRule}{hcPrimaryDeep}%
+    \colorlet{hcCodeBg}{hcCanvas}%
+    \colorlet{hcCodeTitleBg}{hcPrimaryBg}%
+    \colorlet{hcCodeTitleText}{hcPrimaryDark}%
+    \colorlet{hcCodeRule}{hcTableRule!85!hcSurface}%
+    \colorlet{hcCodeText}{hcInk}%
+    \colorlet{hcCodeKw}{hcPrimaryDark}%
+    \colorlet{hcCodeKwTwo}{hcPrimaryDeep}%
+    \colorlet{hcCodeStr}{hcAccentDeep}%
+    \colorlet{hcCodeCom}{hcMuted}%
+    \colorlet{hcCodeHlOneBg}{hcPrimarySoft!72!hcSurface}%
+    \colorlet{hcCodeHlOneBar}{hcPrimary}%
+    \colorlet{hcCodeHlTwoBg}{hcAccentSoft!76!hcSurface}%
+    \colorlet{hcCodeHlTwoBar}{hcAccent}%
+    \colorlet{hcEnvInk}{hcInk}%
+    \colorlet{hcEnvMuted}{hcMuted}%
+    \colorlet{hcEnvIcon}{hcPrimaryDeep}%
+    \colorlet{hcEnvTitleText}{hcPrimaryDark}%
+    \colorlet{hcAlgTitleBg}{hcPrimaryBg}%
+    \colorlet{hcPagePillBg}{hcPrimaryBg}%
+    \colorlet{hcPagePillBorder}{hcPrimaryBorder!85!hcSurface}%
+    \colorlet{hcPagePillInk}{hcPrimaryDark}%
+  \fi\fi
+  %% ORCID icon color
+  \ifhc@orcid@official
+    \colorlet{orcidlogocol}{hcOrcidGreen}
+  \else
+    \colorlet{orcidlogocol}{hcPrimaryDeep}
+  \fi
+  %% Header ribbon & running-header hairline rule shadings
+  \ifhc@theme@apple
+    \pgfdeclarehorizontalshading{hcRibbonGrad}{10bp}{%
+      color(0bp)=(hcLine);
+      color(100bp)=(hcLine)
+    }%
+    \pgfdeclarehorizontalshading{hcRuleGrad}{4bp}{%
+      color(0bp)=(hcLine!65!hcSurface);
+      color(50bp)=(hcLine!65!hcSurface);
+      color(100bp)=(hcLine!65!hcSurface)
+    }%
+  \else\ifhc@theme@claude
+    \pgfdeclarehorizontalshading{hcRibbonGrad}{10bp}{%
+      color(0bp)=(hcPrimary);
+      color(100bp)=(hcPrimary)
+    }%
+    \pgfdeclarehorizontalshading{hcRuleGrad}{4bp}{%
+      color(0bp)=(hcLine);
+      color(100bp)=(hcLine)
+    }%
+  \else
+    \pgfdeclarehorizontalshading{hcRibbonGrad}{10bp}{%
+      color(0bp)=(hcPrimary);
+      color(24bp)=(hcAccent);
+      color(50bp)=(hcSurface!85!hcPrimaryBg);
+      color(76bp)=(hcAccent);
+      color(100bp)=(hcPrimary)
+    }%
+    \pgfdeclarehorizontalshading{hcRuleGrad}{4bp}{%
+      color(0bp)=(hcPrimary!80!hcSurface);
+      color(50bp)=(hcAccent!85!hcSurface);
+      color(100bp)=(hcPrimary!80!hcSurface)
+    }%
+  \fi\fi
+}
+
+%% Built-in theme definitions
+\newcommand{\hc@apply@claude@palette}{%
+  \hc@theme@claudetrue
+  \hc@layout@healthcardfalse
+  \ifhc@lang@zh\else
+    \def\hc@lbl@abstract{Abstract}%
+    \def\hc@lbl@keywords{Keywords}%
+  \fi
+  \definecolor{hcPrimary}{HTML}{D97757}%
+  \definecolor{hcAccent}{HTML}{6A9BCC}%
+  \definecolor{hcPrimaryBg}{HTML}{FAF0EC}%
+  \definecolor{hcPrimarySoft}{HTML}{F4DDD3}%
+  \definecolor{hcPrimaryBorder}{HTML}{E0AA93}%
+  \definecolor{hcAccentBg}{HTML}{EEF3F8}%
+  \definecolor{hcAccentSoft}{HTML}{DCE7F2}%
+  \definecolor{hcAccentBorder}{HTML}{A6C2DC}%
+  \definecolor{hcCanvas}{HTML}{FAF9F5}%
+  \definecolor{hcStripe}{HTML}{F5F4ED}%
+  \definecolor{hcLine}{HTML}{E2DFD5}%
+  \definecolor{hcPrimaryDark}{HTML}{8F381C}%
+  \definecolor{hcPrimaryDeep}{HTML}{B04A28}%
+  \definecolor{hcAccentDark}{HTML}{1E3F61}%
+  \definecolor{hcAccentDeep}{HTML}{2E5882}%
+  \definecolor{hcLinkColor}{HTML}{8F381C}%
+  \definecolor{hcCiteColor}{HTML}{2E5882}%
+  \definecolor{hcUrlColor}{HTML}{2E5882}%
+}
+
+\newcommand{\hc@apply@apple@palette}{%
+  \hc@theme@appletrue
+  \hc@layout@healthcardfalse
+  \ifhc@lang@zh\else
+    \def\hc@lbl@abstract{Abstract}%
+    \def\hc@lbl@keywords{Keywords}%
+  \fi
+  \definecolor{hcPrimary}{HTML}{0071E3}%
+  \definecolor{hcAccent}{HTML}{424245}%
+  \definecolor{hcPrimaryBg}{HTML}{F0F6FF}%
+  \definecolor{hcPrimarySoft}{HTML}{DCEBFF}%
+  \definecolor{hcPrimaryBorder}{HTML}{A9CCF5}%
+  \definecolor{hcAccentBg}{HTML}{EFEFF2}%
+  \definecolor{hcAccentSoft}{HTML}{E4E4E9}%
+  \definecolor{hcAccentBorder}{HTML}{C7C7CC}%
+  \definecolor{hcCanvas}{HTML}{F5F5F7}%
+  \definecolor{hcStripe}{HTML}{FAFAFC}%
+  \definecolor{hcLine}{HTML}{D2D2D7}%
+  \definecolor{hcPrimaryDark}{HTML}{1D1D1F}%
+  \definecolor{hcPrimaryDeep}{HTML}{0066CC}%
+  \definecolor{hcAccentDark}{HTML}{1D1D1F}%
+  \definecolor{hcAccentDeep}{HTML}{3A3A3C}%
+  \definecolor{hcLinkColor}{HTML}{0066CC}%
+  \definecolor{hcCiteColor}{HTML}{0066CC}%
+  \definecolor{hcUrlColor}{HTML}{0066CC}%
+}
+
+\newcommand{\hc@apply@builtin@theme}[1]{%
+  \hc@theme@applefalse
+  \hc@theme@claudefalse
+  \hc@layout@healthcardtrue
+  \IfStrEqCase{#1}{%
+    {claude}{\hc@apply@claude@palette}%
+    {anthropic}{\hc@apply@claude@palette}%
+    {apple}{\hc@apply@apple@palette}%
+    {cupertino}{\hc@apply@apple@palette}%
+    {ocean}{%
+      \definecolor{hcPrimary}{HTML}{38BDF8}%
+      \definecolor{hcAccent}{HTML}{2DD4BF}%
+      \definecolor{hcPrimaryBg}{HTML}{EFF8FF}%
+      \definecolor{hcPrimarySoft}{HTML}{D6EEFE}%
+      \definecolor{hcPrimaryBorder}{HTML}{7CC8F8}%
+      \definecolor{hcAccentBg}{HTML}{EFFCF9}%
+      \definecolor{hcAccentSoft}{HTML}{CCF4EC}%
+      \definecolor{hcAccentBorder}{HTML}{7AD8C9}%
+      \definecolor{hcCanvas}{HTML}{F7FBFE}%
+      \definecolor{hcStripe}{HTML}{F2F9FD}%
+      \definecolor{hcLine}{HTML}{C9DCE9}%
+      \definecolor{hcPrimaryDark}{HTML}{0E3B63}%
+      \definecolor{hcPrimaryDeep}{HTML}{1D5A8A}%
+      \definecolor{hcAccentDark}{HTML}{0F524C}%
+      \definecolor{hcAccentDeep}{HTML}{1A6F67}%
+      \definecolor{hcLinkColor}{HTML}{1E5680}%
+      \definecolor{hcCiteColor}{HTML}{26608B}%
+      \definecolor{hcUrlColor}{HTML}{1A6B64}%
+    }%
+    {sage}{%
+      \definecolor{hcPrimary}{HTML}{52B788}%
+      \definecolor{hcAccent}{HTML}{E9967A}%
+      \definecolor{hcPrimaryBg}{HTML}{F0FAF5}%
+      \definecolor{hcPrimarySoft}{HTML}{D6F0E3}%
+      \definecolor{hcPrimaryBorder}{HTML}{8FD1B1}%
+      \definecolor{hcAccentBg}{HTML}{FDF4F0}%
+      \definecolor{hcAccentSoft}{HTML}{F9DFD4}%
+      \definecolor{hcAccentBorder}{HTML}{EAB4A0}%
+      \definecolor{hcCanvas}{HTML}{F7FBF9}%
+      \definecolor{hcStripe}{HTML}{F2F9F5}%
+      \definecolor{hcLine}{HTML}{CBDED4}%
+      \definecolor{hcPrimaryDark}{HTML}{184D35}%
+      \definecolor{hcPrimaryDeep}{HTML}{28694C}%
+      \definecolor{hcAccentDark}{HTML}{6E311D}%
+      \definecolor{hcAccentDeep}{HTML}{8E452D}%
+      \definecolor{hcLinkColor}{HTML}{246347}%
+      \definecolor{hcCiteColor}{HTML}{2D6D50}%
+      \definecolor{hcUrlColor}{HTML}{87442E}%
+    }%
+    {lavender}{%
+      \definecolor{hcPrimary}{HTML}{8B7CF6}%
+      \definecolor{hcAccent}{HTML}{EC8FB3}%
+      \definecolor{hcPrimaryBg}{HTML}{F4F2FE}%
+      \definecolor{hcPrimarySoft}{HTML}{E2DCFD}%
+      \definecolor{hcPrimaryBorder}{HTML}{B4A9FA}%
+      \definecolor{hcAccentBg}{HTML}{FDF2F7}%
+      \definecolor{hcAccentSoft}{HTML}{F9D9E7}%
+      \definecolor{hcAccentBorder}{HTML}{EFAAC5}%
+      \definecolor{hcCanvas}{HTML}{F9F8FE}%
+      \definecolor{hcStripe}{HTML}{F5F3FE}%
+      \definecolor{hcLine}{HTML}{D4CEE9}%
+      \definecolor{hcPrimaryDark}{HTML}{322678}%
+      \definecolor{hcPrimaryDeep}{HTML}{4C3E99}%
+      \definecolor{hcAccentDark}{HTML}{6D2545}%
+      \definecolor{hcAccentDeep}{HTML}{8B3B5D}%
+      \definecolor{hcLinkColor}{HTML}{453A8A}%
+      \definecolor{hcCiteColor}{HTML}{514596}%
+      \definecolor{hcUrlColor}{HTML}{833B59}%
+    }%
+    {mono}{%
+      \definecolor{hcPrimary}{HTML}{475569}%
+      \definecolor{hcAccent}{HTML}{788596}%
+      \definecolor{hcPrimaryBg}{HTML}{F4F6F8}%
+      \definecolor{hcPrimarySoft}{HTML}{E3E8EE}%
+      \definecolor{hcPrimaryBorder}{HTML}{B8C2CE}%
+      \definecolor{hcAccentBg}{HTML}{F7F8FA}%
+      \definecolor{hcAccentSoft}{HTML}{E9EDF2}%
+      \definecolor{hcAccentBorder}{HTML}{C4CCD6}%
+      \definecolor{hcCanvas}{HTML}{F9FAFB}%
+      \definecolor{hcStripe}{HTML}{F4F6F8}%
+      \definecolor{hcLine}{HTML}{CED6DF}%
+      \definecolor{hcPrimaryDark}{HTML}{1B2430}%
+      \definecolor{hcPrimaryDeep}{HTML}{334155}%
+      \definecolor{hcAccentDark}{HTML}{2B3543}%
+      \definecolor{hcAccentDeep}{HTML}{475569}%
+      \definecolor{hcLinkColor}{HTML}{2C3E50}%
+      \definecolor{hcCiteColor}{HTML}{3B4E62}%
+      \definecolor{hcUrlColor}{HTML}{475569}%
+    }%
+  }[%
+    %% Default theme=akatechreport (alias: pastel; #5BCEFA + #F5A9B8 + #FFFFFF, B&W print-safe)
+    \definecolor{hcPrimary}{HTML}{5BCEFA}%
+    \definecolor{hcAccent}{HTML}{F5A9B8}%
+    \definecolor{hcPrimaryBg}{HTML}{EEF9FE}%
+    \definecolor{hcPrimarySoft}{HTML}{D8F2FE}%
+    \definecolor{hcPrimaryBorder}{HTML}{8CD4F9}%
+    \definecolor{hcAccentBg}{HTML}{FDF2F5}%
+    \definecolor{hcAccentSoft}{HTML}{FADCE3}%
+    \definecolor{hcAccentBorder}{HTML}{ECAAB9}%
+    \definecolor{hcCanvas}{HTML}{F7FBFD}%
+    \definecolor{hcStripe}{HTML}{F3FAFD}%
+    \definecolor{hcLine}{HTML}{CADBE6}%
+    \definecolor{hcPrimaryDark}{HTML}{0E3E59}%
+    \definecolor{hcPrimaryDeep}{HTML}{1F5B78}%
+    \definecolor{hcAccentDark}{HTML}{632436}%
+    \definecolor{hcAccentDeep}{HTML}{7E384C}%
+    \definecolor{hcLinkColor}{HTML}{255B75}%
+    \definecolor{hcCiteColor}{HTML}{2C627C}%
+    \definecolor{hcUrlColor}{HTML}{7C3F51}%
+  ]%
+  \hc@refresh@theme@assets
+  \hc@apply@chrome@dims
+}
+
+%% Custom hex theme override: \hcsettheme{primary=5BCEFA, accent=F5A9B8}
+\define@key{hctheme}{primary}{\definecolor{hcPrimary}{HTML}{#1}}
+\define@key{hctheme}{accent}{\definecolor{hcAccent}{HTML}{#1}}
+\define@key{hctheme}{surface}{\definecolor{hcSurface}{HTML}{#1}}
+
+\newcommand{\hc@apply@chrome@dims}{%
+  \ifhc@theme@apple
+    \def\hc@hero@align{\centering}%
+    \colorlet{hcSectionInk}{hcInk}%
+    \colorlet{hcSubsecNumInk}{hcPrimaryDeep}%
+    \colorlet{hcSubsubsecNumInk}{hcMuted}%
+    \colorlet{hcChromeBarTitleInk}{hcInk}%
+    \colorlet{hcTableHeadInk}{hcInk}%
+    \def\hc@table@heavyw{0.75pt}%
+    \def\hc@table@midw{0.45pt}%
+    \def\hc@sec@font{\sffamily\bfseries\fontsize{11.5}{14.2}\selectfont}%
+    \def\hc@title@font@en{\sffamily\bfseries\fontsize{19.0}{22.2}\selectfont\color{hcInk}}%
+    \def\hc@title@font@zh{\sffamily\bfseries\fontsize{16.8}{21.2}\selectfont\color{hcInk}}%
+    \def\hc@title@font@bi@a{\sffamily\bfseries\fontsize{16.4}{20.4}\selectfont\color{hcInk}}%
+    \def\hc@title@font@bi@b{\sffamily\bfseries\fontsize{11.4}{14.4}\selectfont\color{hcPrimaryDeep}}%
+    \def\hc@plotthree@border{hcPrimaryDeep}%
+    \def\hc@plotthree@fill{hcPrimarySoft}%
+    \tcbset{%
+      hc@headerbox@skin/.style={
+        width=\textwidth, colback=hcSurface, frame hidden, boxrule=0pt, arc=0pt, outer arc=0pt,
+        left=0pt, right=0pt, top=1pt, bottom=6pt, boxsep=0pt, before skip=0pt, after skip=0pt, overlay={}
+      },
+      hc@abstractbox@skin/.style={
+        width=\linewidth, colback=hcCanvas, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        left=13pt, right=13pt, top=8.5pt, bottom=8.5pt, boxsep=0pt, before skip=0pt, after skip=0pt
+      },
+      hc@hccard@skin/.style={
+        colback=hcCanvas, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        left=11.5pt, right=11pt, top=8pt, bottom=8pt, coltitle=hcInk
+      },
+      hc@hcpinkcard@skin/.style={
+        colback=hcCanvas, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        left=11.5pt, right=11pt, top=8pt, bottom=8pt, coltitle=hcInk
+      },
+      hc@hcnote@skin/.style={
+        colback=hcCanvas, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        left=11.5pt, right=11pt, top=8pt, bottom=8pt, coltitle=hcInk
+      },
+      hc@hccaveat@skin/.style={
+        colback=hcCaveatBg, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        left=11.5pt, right=11pt, top=8pt, bottom=8pt, coltitle=hcCaveatDark
+      },
+      hc@thm@skin/.style={
+        colback=hcSurface, colframe=hcLine, boxrule=0.45pt, arc=9pt, outer arc=9pt,
+        colbacktitle=hcCanvas, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@def@skin/.style={
+        colback=hcSurface, colframe=hcLine, boxrule=0.45pt, arc=9pt, outer arc=9pt,
+        colbacktitle=hcCanvas, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@prop@skin/.style={
+        colback=hcSurface, colframe=hcLine, boxrule=0.45pt, arc=9pt, outer arc=9pt,
+        colbacktitle=hcCanvas, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@framecard@skin/.style={
+        colback=hcSurface, colframe=hcLine, boxrule=0.45pt, arc=9pt, left=7pt, right=7pt, top=7pt, bottom=7pt
+      },
+      hc@code@skin/.style={
+        colback=hcCodeBg, colupper=hcCodeText, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        colbacktitle=hcCodeTitleBg, coltitle=hcCodeTitleText, titlerule=0.45pt, titlerule style=hcCodeRule
+      },
+      hc@alg@skin/.style={
+        colback=hcCanvas, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        colbacktitle=hcAlgTitleBg, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@orcid@skin/.style={
+        colback=hcCanvas, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt, left=11pt, right=11pt, top=8pt, bottom=8pt
+      },
+      hc@envcard@skin/.style={
+        colback=hcCodeBg, colupper=hcEnvInk, frame hidden, boxrule=0pt, arc=10pt, outer arc=10pt,
+        colbacktitle=hcCodeTitleBg, coltitle=hcCodeTitleText, titlerule=0.45pt, titlerule style=hcCodeRule
+      }
+    }%
+  \else\ifhc@theme@claude
+    \def\hc@hero@align{\raggedright}%
+    \colorlet{hcSectionInk}{hcInk}%
+    \colorlet{hcSubsecNumInk}{hcMuted}%
+    \colorlet{hcSubsubsecNumInk}{hcMuted}%
+    \colorlet{hcChromeBarTitleInk}{hcInk}%
+    \colorlet{hcTableHeadInk}{hcInk}%
+    \def\hc@table@heavyw{0.95pt}%
+    \def\hc@table@midw{0.45pt}%
+    \def\hc@sec@font{\rmfamily\bfseries\fontsize{11.8}{14.6}\selectfont}%
+    \def\hc@title@font@en{\rmfamily\bfseries\fontsize{18.8}{22.4}\selectfont\color{hcInk}}%
+    \def\hc@title@font@zh{\rmfamily\bfseries\fontsize{16.8}{21.4}\selectfont\color{hcInk}}%
+    \def\hc@title@font@bi@a{\rmfamily\bfseries\fontsize{16.4}{20.6}\selectfont\color{hcInk}}%
+    \def\hc@title@font@bi@b{\rmfamily\bfseries\fontsize{11.6}{14.8}\selectfont\color{hcPrimaryDeep}}%
+    \def\hc@plotthree@border{hcTertiaryDeep}%
+    \def\hc@plotthree@fill{hcNoteBg}%
+    \ifhc@header@clean
+      \def\hc@claude@hdrbg{hcCanvas}%
+    \else
+      \def\hc@claude@hdrbg{hcHeaderBg}%
+    \fi
+    \tcbset{%
+      hc@headerbox@skin/.style={
+        width=\textwidth, frame engine=standard, colback=\hc@claude@hdrbg, colframe=hcHeaderBorder,
+        boxrule=0.55pt, arc=10pt, outer arc=10pt,
+        left=13.5pt, right=13.5pt, top=11.5pt, bottom=11pt, boxsep=0pt, before skip=0pt, after skip=0pt, overlay={}
+      },
+      hc@abstractbox@skin/.style={
+        width=\linewidth, frame engine=standard, colback=hcCanvas, colframe=hcAbstractBorder,
+        boxrule=0.45pt, arc=8pt, outer arc=8pt,
+        left=11.5pt, right=11pt, top=7.5pt, bottom=7.5pt, boxsep=0pt, before skip=0pt, after skip=0pt
+      },
+      hc@hccard@skin/.style={
+        frame engine=standard, colback=hcCardBg, colframe=hcCardBorder, boxrule=0.45pt, arc=8pt, outer arc=8pt,
+        left=11pt, right=10pt, top=7.5pt, bottom=7.5pt, coltitle=hcInk
+      },
+      hc@hcpinkcard@skin/.style={
+        frame engine=standard, colback=hcPinkCardBg, colframe=hcPinkCardBorder, boxrule=0.45pt, arc=8pt, outer arc=8pt,
+        left=11pt, right=10pt, top=7.5pt, bottom=7.5pt, coltitle=hcPrimaryDark
+      },
+      hc@hcnote@skin/.style={
+        frame engine=standard, colback=hcNoteBg, colframe=hcNoteBorder, boxrule=0.45pt, arc=8pt, outer arc=8pt,
+        left=11pt, right=10pt, top=7.5pt, bottom=7.5pt, coltitle=hcNoteDark
+      },
+      hc@hccaveat@skin/.style={
+        frame engine=standard, colback=hcCaveatBg, colframe=hcCaveatBorder, boxrule=0.45pt, arc=8pt, outer arc=8pt,
+        left=11pt, right=10pt, top=7.5pt, bottom=7.5pt, coltitle=hcCaveatDark
+      },
+      hc@thm@skin/.style={
+        frame engine=standard, colback=hcCanvas, colframe=hcLine, boxrule=0.5pt, arc=7pt, outer arc=7pt,
+        colbacktitle=hcCardBg, coltitle=hcPrimaryDark, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@def@skin/.style={
+        frame engine=standard, colback=hcCanvas, colframe=hcLine, boxrule=0.5pt, arc=7pt, outer arc=7pt,
+        colbacktitle=hcCardBg, coltitle=hcAccentDark, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@prop@skin/.style={
+        frame engine=standard, colback=hcCanvas, colframe=hcLine, boxrule=0.5pt, arc=7pt, outer arc=7pt,
+        colbacktitle=hcCardBg, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@framecard@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcLine, boxrule=0.5pt, arc=8pt, outer arc=8pt,
+        left=7.5pt, right=7.5pt, top=7pt, bottom=7pt
+      },
+      hc@code@skin/.style={
+        frame engine=standard, colback=hcCodeBg, colupper=hcCodeText, colframe=hcCodeTitleBg, boxrule=0.5pt, arc=8pt, outer arc=8pt,
+        colbacktitle=hcCodeTitleBg, coltitle=hcCodeTitleText, titlerule=0.45pt, titlerule style=hcCodeRule
+      },
+      hc@alg@skin/.style={
+        frame engine=standard, colback=hcCanvas, colframe=hcLine, boxrule=0.5pt, arc=8pt, outer arc=8pt,
+        colbacktitle=hcCardBg, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@orcid@skin/.style={
+        frame engine=standard, colback=hcCardBg, colframe=hcLine, boxrule=0.45pt, arc=8pt, outer arc=8pt,
+        left=10pt, right=10pt, top=7pt, bottom=7pt
+      },
+      hc@envcard@skin/.style={
+        frame engine=standard, colback=hcCardBg, colframe=hcLine, boxrule=0.5pt, arc=8pt, outer arc=8pt,
+        colbacktitle=hcHeaderBg, coltitle=hcInk, titlerule=0.45pt, titlerule style=hcLine
+      }
+    }%
+  \else
+    \def\hc@hero@align{\raggedright}%
+    \colorlet{hcSectionInk}{hcPrimaryDark}%
+    \colorlet{hcSubsecNumInk}{hcAccentDeep}%
+    \colorlet{hcSubsubsecNumInk}{hcPrimaryDeep}%
+    \colorlet{hcChromeBarTitleInk}{hcPrimaryDark}%
+    \colorlet{hcTableHeadInk}{hcPrimaryDark}%
+    \def\hc@table@heavyw{1.0pt}%
+    \def\hc@table@midw{0.6pt}%
+    \def\hc@sec@font{\sffamily\bfseries\fontsize{11.0}{14.0}\selectfont}%
+    \def\hc@title@font@en{\sffamily\bfseries\fontsize{16.5}{20.4}\selectfont\color{hcPrimaryDark}}%
+    \def\hc@title@font@zh{\sffamily\bfseries\fontsize{15.2}{19.8}\selectfont\color{hcPrimaryDark}}%
+    \def\hc@title@font@bi@a{\sffamily\bfseries\fontsize{15.2}{19.6}\selectfont\color{hcPrimaryDark}}%
+    \def\hc@title@font@bi@b{\sffamily\bfseries\fontsize{11.2}{14.2}\selectfont\color{hcPrimaryDeep}}%
+    \def\hc@plotthree@border{hcPrimaryDeep}%
+    \def\hc@plotthree@fill{hcPrimarySoft}%
+    \ifhc@header@clean
+      \def\hc@hc@hdrbg{hcSurface}%
+      \def\hc@hc@absbg{hcCanvas}%
+    \else
+      \def\hc@hc@hdrbg{hcHeaderBg}%
+      \def\hc@hc@absbg{hcSurface}%
+    \fi
+    \ifhc@ribbon@none
+      \def\hc@hc@hdrtop{11.5pt}%
+    \else
+      \def\hc@hc@hdrtop{13.5pt}%
+    \fi
+    \tcbset{%
+      hc@headerbox@skin/.style={
+        width=\textwidth, frame engine=standard, colback=\hc@hc@hdrbg, colframe=hcHeaderBorder,
+        boxrule=0.75pt, arc=9pt, outer arc=9pt, left=14pt, right=14pt,
+        top=\hc@hc@hdrtop, bottom=11.5pt, boxsep=0pt, before skip=0pt, after skip=0pt,
+        overlay={\hc@drawribbon}
+      },
+      hc@abstractbox@skin/.style={
+        width=\linewidth, frame engine=standard, colback=\hc@hc@absbg, colframe=hcAbstractBorder,
+        boxrule=0.55pt, arc=6.5pt, outer arc=6.5pt, borderline west={2.8pt}{0pt}{hcAbstractBar},
+        left=10.5pt, right=10.5pt, top=7pt, bottom=7pt, boxsep=0pt, before skip=0pt, after skip=0pt
+      },
+      hc@hccard@skin/.style={
+        frame engine=standard, colback=hcCardBg, colframe=hcCardBorder, boxrule=0.6pt,
+        arc=6pt, outer arc=6pt, borderline west={2.6pt}{0pt}{hcPrimary},
+        left=9.5pt, right=9pt, top=6.5pt, bottom=6.5pt, coltitle=hcPrimaryDark
+      },
+      hc@hcpinkcard@skin/.style={
+        frame engine=standard, colback=hcPinkCardBg, colframe=hcPinkCardBorder, boxrule=0.6pt,
+        arc=6pt, outer arc=6pt, borderline west={2.6pt}{0pt}{hcAccent},
+        left=9.5pt, right=9pt, top=6.5pt, bottom=6.5pt, coltitle=hcAccentDark
+      },
+      hc@hcnote@skin/.style={
+        frame engine=standard, colback=hcNoteBg, colframe=hcNoteBorder, boxrule=0.6pt,
+        arc=6pt, outer arc=6pt, borderline west={2.6pt}{0pt}{hcNoteBar},
+        left=9.5pt, right=9pt, top=6.5pt, bottom=6.5pt, coltitle=hcNoteDark
+      },
+      hc@hccaveat@skin/.style={
+        frame engine=standard, colback=hcCaveatBg, colframe=hcCaveatBorder, boxrule=0.6pt,
+        arc=6pt, outer arc=6pt, borderline west={2.6pt}{0pt}{hcCaveatBar},
+        left=9.5pt, right=9pt, top=6.5pt, bottom=6.5pt, coltitle=hcCaveatDark
+      },
+      hc@thm@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcCardBorder, boxrule=0.6pt,
+        arc=5.5pt, outer arc=5.5pt, colbacktitle=hcTableHeadBg, coltitle=hcPrimaryDark,
+        titlerule=0.45pt, titlerule style=hcTableRule!80!hcSurface
+      },
+      hc@def@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcPinkCardBorder, boxrule=0.6pt,
+        arc=5.5pt, outer arc=5.5pt, colbacktitle=hcPinkCardBg, coltitle=hcAccentDark,
+        titlerule=0.45pt, titlerule style=hcPinkCardBorder!80!hcSurface
+      },
+      hc@prop@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcCardBorder, boxrule=0.6pt,
+        arc=5.5pt, outer arc=5.5pt, colbacktitle=hcCanvas, coltitle=hcPrimaryDark,
+        titlerule=0.45pt, titlerule style=hcLine
+      },
+      hc@framecard@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcLine, boxrule=0.6pt,
+        arc=7pt, left=7pt, right=7pt, top=7pt, bottom=7pt
+      },
+      hc@code@skin/.style={
+        frame engine=standard, colback=hcCodeBg, colupper=hcCodeText, colframe=hcLine, boxrule=0.6pt,
+        arc=6pt, outer arc=6pt, colbacktitle=hcCodeTitleBg, coltitle=hcChromeBarTitleInk,
+        titlerule=0.45pt, titlerule style=hcTableRule!85!hcSurface
+      },
+      hc@alg@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcLine, boxrule=0.6pt,
+        arc=6pt, outer arc=6pt, colbacktitle=hcAlgTitleBg, coltitle=hcChromeBarTitleInk,
+        titlerule=0.45pt, titlerule style=hcTableRule!85!hcSurface
+      },
+      hc@orcid@skin/.style={
+        frame engine=standard, colback=hcCanvas, colframe=hcLine, boxrule=0.55pt,
+        arc=6pt, outer arc=6pt, left=8.5pt, right=8.5pt, top=6pt, bottom=6pt
+      },
+      hc@envcard@skin/.style={
+        frame engine=standard, colback=hcSurface, colframe=hcLine, boxrule=0.55pt,
+        arc=6pt, outer arc=6pt, colbacktitle=hcTableHeadBg, coltitle=hcChromeBarTitleInk,
+        titlerule=0.45pt, titlerule style=hcTableRule!85!hcSurface
+      }
+    }%
+  \fi\fi
+}
+
+\newcommand{\hc@code@dots}{%
+  \ifhc@theme@apple
+    \tikz[baseline=-0.35ex]{%
+      \fill[hcSysRed] (0,0) circle (2.0pt);
+      \fill[hcSysYellow] (5.8pt,0) circle (2.0pt);
+      \fill[hcSysGreen] (11.6pt,0) circle (2.0pt);
+    }\hspace{0.5em}%
+  \else\ifhc@theme@claude
+    \tikz[baseline=-0.1ex]{%
+      \fill[hcPrimary, rounded corners=0.8pt] (0,0) rectangle (4.2pt,4.2pt);
+    }\hspace{0.48em}%
+  \else
+    \tikz[baseline=-0.35ex]{%
+      \fill[hcPrimary] (0,0) circle (2.0pt);
+      \fill[hcAccent] (5.8pt,0) circle (2.0pt);
+      \fill[hcSurface, draw=hcPrimaryBorder, line width=0.4pt] (11.6pt,0) circle (2.0pt);
+    }\hspace{0.5em}%
+  \fi\fi
+}
+
+\newcommand{\hc@alg@dots}{%
+  \ifhc@layout@healthcard
+    \tikz[baseline=-0.35ex]{%
+      \fill[hcPrimary] (0,0) circle (2.0pt);
+      \fill[hcAccent] (5.8pt,0) circle (2.0pt);
+    }\hspace{0.5em}%
+  \fi
+}
+
+\newcommand{\hc@headdot@left}{%
+  \ifhc@layout@healthcard
+    \tikz[baseline=-0.3ex]{\fill[hcPrimary] (0,0) circle (1.7pt);}\hspace{0.45em}%
+  \fi
+}
+
+\newcommand{\hc@headdot@right}{%
+  \ifhc@layout@healthcard
+    \hspace{0.45em}\tikz[baseline=-0.3ex]{\fill[hcAccent] (0,0) circle (1.7pt);}%
+  \fi
+}
+
+\newcommand{\hcsettheme}[1]{%
+  \hc@theme@applefalse
+  \hc@theme@claudefalse
+  \hc@layout@healthcardtrue
+  \setkeys{hctheme}{#1}%
+  \colorlet{hcPrimaryBg}{hcPrimary!11!hcSurface}%
+  \colorlet{hcPrimarySoft}{hcPrimary!24!hcSurface}%
+  \colorlet{hcPrimaryBorder}{hcPrimary!60!hcSurface}%
+  \colorlet{hcAccentBg}{hcAccent!12!hcSurface}%
+  \colorlet{hcAccentSoft}{hcAccent!26!hcSurface}%
+  \colorlet{hcAccentBorder}{hcAccent!65!hcSurface}%
+  \colorlet{hcCanvas}{hcPrimary!4!hcSurface}%
+  \colorlet{hcStripe}{hcPrimary!7!hcSurface}%
+  \colorlet{hcLine}{hcPrimary!22!hcMuted!35!hcSurface}%
+  \colorlet{hcPrimaryDark}{hcPrimary!35!hcInk}%
+  \colorlet{hcPrimaryDeep}{hcPrimary!52!hcInk}%
+  \colorlet{hcAccentDark}{hcAccent!32!hcInk}%
+  \colorlet{hcAccentDeep}{hcAccent!48!hcInk}%
+  \colorlet{hcLinkColor}{hcPrimary!50!hcInk}%
+  \colorlet{hcCiteColor}{hcPrimary!56!hcInk}%
+  \colorlet{hcUrlColor}{hcAccent!46!hcInk}%
+  \hc@refresh@theme@assets
+  \hc@apply@chrome@dims
+}
+
+%% Initialize selected package theme
+\hc@apply@builtin@theme{\hc@themename}
+
+%% -----------------------------------------------------------------------------
+%% 5. Hyperref (No Ugly Red Boxes — Low-Saturation Theme Color Links) & Base Ink
+%% -----------------------------------------------------------------------------
+\ifhc@acmart
+  \@ACM@screentrue
+  \@ifpackageloaded{hyperxmp}{%
+    \hypersetup{keeppdfinfo=true}%
+  }{}%
+  \AtEndPreamble{%
+    \hypersetup{%
+      pdfborder={0 0 0},
+      linkcolor=hcLinkColor,
+      citecolor=hcCiteColor,
+      urlcolor=hcUrlColor,
+      filecolor=hcLinkColor,
+      breaklinks=true
+    }%
+    \ifhc@cjk\ifPDFTeX
+      \hypersetup{CJKbookmarks=true}%
+    \fi\fi
+  }
+\else
+  \hypersetup{%
+    colorlinks=true,
+    pdfborder={0 0 0},
+    linkcolor=hcLinkColor,
+    citecolor=hcCiteColor,
+    urlcolor=hcUrlColor,
+    filecolor=hcLinkColor,
+    breaklinks=true
+  }
+  \ifhc@cjk\ifPDFTeX
+    \hypersetup{CJKbookmarks=true}%
+  \fi\fi
+\fi
+
+\AtBeginDocument{%
+  \color{hcInk}%
+  \global\let\default@color\current@color
+}
+
+\urlstyle{sf}
+
+%% -----------------------------------------------------------------------------
+%% 6. ORCID Helpers (Pure Vector via orcidlink)
+%% -----------------------------------------------------------------------------
+\DeclareRobustCommand{\hcorcid}[1]{%
+  \ifstrempty{#1}{}{%
+    \texorpdfstring{\nobreak\hspace{0.22em}\raisebox{-0.06ex}{\orcidlink{#1}}}{}%
+  }%
+}
+\DeclareRobustCommand{\hcorcidfull}[1]{%
+  \ifstrempty{#1}{}{%
+    \href{https://orcid.org/#1}{\raisebox{-0.06ex}{\orcidlogo}\hspace{0.28em}\texttt{\footnotesize #1}}%
+  }%
+}
+
+%% -----------------------------------------------------------------------------
+%% 7. Logo Slot System (Page 1 Dual Logo Slots + Pages 2+ 10pt Mini Logo)
+%% -----------------------------------------------------------------------------
+\newcommand{\hc@default@brandmark}{%
+  \ifhc@theme@apple
+    \begin{tikzpicture}[baseline=0.25ex]
+      \fill[hcCanvas, rounded corners=4.5pt] (0,0) rectangle (16pt,16pt);
+      \draw[hcPrimaryDeep, line width=0.95pt, line cap=round, line join=round]
+        (2.4pt,8pt) -- (5.0pt,8pt) -- (6.6pt,12pt) -- (9.0pt,4pt) -- (10.8pt,8pt) -- (13.6pt,8pt);
+    \end{tikzpicture}%
+  \else\ifhc@theme@claude
+    \begin{tikzpicture}[baseline=0.25ex]
+      \fill[hcPrimarySoft, rounded corners=2pt] (0,0) rectangle (16pt,16pt);
+      \draw[hcPrimaryBorder, line width=0.45pt, rounded corners=2pt] (0,0) rectangle (16pt,16pt);
+      \draw[hcPrimaryDeep, line width=0.95pt, line cap=round, line join=round]
+        (2.4pt,8pt) -- (5.0pt,8pt) -- (6.6pt,12pt) -- (9.0pt,4pt) -- (10.8pt,8pt) -- (13.6pt,8pt);
+    \end{tikzpicture}%
+  \else
+    \begin{tikzpicture}[baseline=0.25ex]
+      \fill[hcPrimarySoft, rounded corners=3.5pt] (0,0) rectangle (16pt,16pt);
+      \draw[hcPrimaryBorder, line width=0.55pt, rounded corners=3.5pt] (0,0) rectangle (16pt,16pt);
+      \draw[hcPrimaryDark, line width=0.95pt, line cap=round, line join=round]
+        (2.2pt,8pt) -- (5.0pt,8pt) -- (6.6pt,12.2pt) -- (9.0pt,3.8pt) -- (10.8pt,8pt) -- (13.8pt,8pt);
+      \fill[hcAccent] (13.8pt,8pt) circle (1.35pt);
+    \end{tikzpicture}%
+  \fi\fi
+}
+
+\newcommand{\hc@default@headerlogo}{%
+  \begin{tikzpicture}[baseline=0.15ex]
+    \draw[hcMuted, line width=0.65pt, rounded corners=2pt] (0,0) rectangle (10pt,10pt);
+    \draw[hcMuted, line width=0.75pt, line cap=round, line join=round]
+      (1.5pt,5pt) -- (3.3pt,5pt) -- (4.3pt,7.6pt) -- (5.8pt,2.4pt) -- (6.8pt,5pt) -- (8.5pt,5pt);
+  \end{tikzpicture}%
+}
+
+\newcommand{\hcvectorbadge}[2]{%
+  \ifhc@theme@apple
+    \begin{tikzpicture}[baseline=0.25ex]
+      \node[
+        inner xsep=5.5pt, inner ysep=2.6pt,
+        minimum height=17pt,
+        rounded corners=4.5pt,
+        fill=hcCanvas,
+        font=\sffamily\bfseries\fontsize{7.4}{8.5}\selectfont,
+        text=hcInk
+      ] {#1\hspace{0.35em}#2};
+    \end{tikzpicture}%
+  \else\ifhc@theme@claude
+    \begin{tikzpicture}[baseline=0.25ex]
+      \node[
+        inner xsep=4.5pt, inner ysep=2.4pt,
+        minimum height=16pt,
+        rounded corners=1.8pt,
+        fill=hcSurface,
+        draw=hcLine,
+        line width=0.45pt,
+        font=\sffamily\bfseries\fontsize{7.4}{8.5}\selectfont,
+        text=hcInk
+      ] {#1\hspace{0.35em}#2};
+    \end{tikzpicture}%
+  \else
+    \begin{tikzpicture}[baseline=0.25ex]
+      \node[
+        inner xsep=5pt, inner ysep=2.6pt,
+        minimum height=17pt,
+        rounded corners=4pt,
+        fill=hcSurface,
+        draw=hcLine,
+        line width=0.55pt,
+        font=\sffamily\bfseries\fontsize{7.4}{8.5}\selectfont,
+        text=hcPrimaryDark
+      ] {#1\hspace{0.35em}#2};
+    \end{tikzpicture}%
+  \fi\fi
+}
+
+\newif\ifhc@has@projectlogo \hc@has@projectlogofalse
+\newif\ifhc@has@orglogo \hc@has@orglogofalse
+\newif\ifhc@showbrandmark \hc@showbrandmarktrue
+\newif\ifhc@showheaderlogo \hc@showheaderlogotrue
+
+\def\hc@projectlogo{}
+\def\hc@orglogo{}
+\let\hc@brandmark\hc@default@brandmark
+\let\hc@headerlogo\hc@default@headerlogo
+
+\newcommand{\projectlogo}[1]{\hc@has@projectlogotrue\gdef\hc@projectlogo{#1}}
+\newcommand{\projectlogoimage}[2][18pt]{%
+  \hc@has@projectlogotrue
+  \gdef\hc@projectlogo{\raisebox{-0.22\height}{\includegraphics[height=#1]{#2}}}%
+}
+\newcommand{\orglogo}[1]{\hc@has@orglogotrue\gdef\hc@orglogo{#1}}
+\newcommand{\orglogoimage}[2][18pt]{%
+  \hc@has@orglogotrue
+  \gdef\hc@orglogo{\raisebox{-0.22\height}{\includegraphics[height=#1]{#2}}}%
+}
+\newcommand{\headerlogo}[1]{\hc@showheaderlogotrue\gdef\hc@headerlogo{#1}}
+\newcommand{\headerlogoimage}[2][10pt]{%
+  \hc@showheaderlogotrue
+  \gdef\hc@headerlogo{\raisebox{-0.18\height}{\includegraphics[height=#1]{#2}}}%
+}
+\newcommand{\noheaderlogo}{\hc@showheaderlogofalse}
+\newcommand{\hcbrandmark}[1]{\hc@showbrandmarktrue\gdef\hc@brandmark{#1}}
+\newcommand{\nohcbrandmark}{\hc@showbrandmarkfalse}
+
+%% -----------------------------------------------------------------------------
+%% 8. Rich Document & PDF Metadata System (Single-Language & Bilingual)
+%% -----------------------------------------------------------------------------
+\let\hc@reportlabel\hc@lbl@report
+\def\hc@reportbadge{}
+\def\hc@reportdate{\today}
+\def\hc@titlezh{}
+\def\hc@subtitle{}
+\def\hc@subtitlezh{}
+\def\hc@shorttitle{}
+\def\hc@shorttitlezh{}
+\def\hc@shortauthors{}
+\def\hc@shortauthorszh{}
+\def\hc@authors@render{}
+\def\hc@authors@plain{}
+\def\hc@authors@orcidlist{}
+\def\hc@affiliations{}
+\def\hc@authornotes{}
+\def\hc@correspondence{}
+\def\hc@metadata{}
+\def\hc@keywords{}
+\def\hc@keywordszh{}
+\long\def\hc@abstractzh{}
+%% Rich academic / PDF metadata fields
+\def\hc@subject{}
+\def\hc@creator{AkaTechReport LaTeX Template v1.2}
+\def\hc@pdftitle{}
+\def\hc@pdfauthor{}
+\def\hc@pdfkeywords{}
+\def\hc@doi{}
+\def\hc@arxiv{}
+\def\hc@license{}
+\def\hc@licenseurl{}
+\def\hc@venue{}
+\def\hc@publisher{}
+\def\hc@version{}
+\def\hc@pdflang{}
+\def\hc@url{}
+\def\hc@contactemail{}
+\def\hc@pubtype{article}
+
+\newcount\hc@authorcount \hc@authorcount=0
+\newcount\hc@affilcount \hc@affilcount=0
+\newcount\hc@notecount \hc@notecount=0
+\newcount\hc@metacount \hc@metacount=0
+\newcount\hc@orcidcount \hc@orcidcount=0
+
+%% Core declarative setters
+\newcommand{\reportlabel}[1]{\gdef\hc@reportlabel{#1}}
+\newcommand{\reportbadge}[1]{\gdef\hc@reportbadge{#1}}
+\newcommand{\reportdate}[1]{\gdef\hc@reportdate{#1}}
+\newcommand{\titlezh}[1]{\gdef\hc@titlezh{#1}}
+\newcommand{\subtitlezh}[1]{\gdef\hc@subtitlezh{#1}}
+\newcommand{\hcsubtitle}[1]{\gdef\hc@subtitle{#1}}
+\newcommand{\hcshorttitle}[1]{\gdef\hc@shorttitle{#1}}
+\newcommand{\hcshorttitlezh}[1]{\gdef\hc@shorttitlezh{#1}}
+\newcommand{\hcshortauthors}[1]{\gdef\hc@shortauthors{#1}}
+\newcommand{\hcshortauthorszh}[1]{\gdef\hc@shortauthorszh{#1}}
+\newcommand{\hckeywords}[1]{\gdef\hc@keywords{#1}}
+\newcommand{\hckeywordszh}[1]{\gdef\hc@keywordszh{#1}}
+\newcommand{\hcsubject}[1]{\gdef\hc@subject{#1}}
+\newcommand{\hccreator}[1]{\gdef\hc@creator{#1}}
+\newcommand{\hcpdftitle}[1]{\gdef\hc@pdftitle{#1}}
+\newcommand{\hcpdfauthor}[1]{\gdef\hc@pdfauthor{#1}}
+\newcommand{\hcpdfkeywords}[1]{\gdef\hc@pdfkeywords{#1}}
+\newcommand{\hcvenue}[1]{\gdef\hc@venue{#1}}
+\newcommand{\hcpublisher}[1]{\gdef\hc@publisher{#1}}
+\newcommand{\hcversion}[1]{\gdef\hc@version{#1}}
+\newcommand{\hclicense}[1]{\gdef\hc@license{#1}}
+\newcommand{\hclicenseurl}[1]{\gdef\hc@licenseurl{#1}}
+\newcommand{\hcarxiv}[1]{\gdef\hc@arxiv{#1}}
+\newcommand{\hcpdflang}[1]{\gdef\hc@pdflang{#1}}
+\newcommand{\hcurl}[1]{\gdef\hc@url{#1}}
+\newcommand{\hccontactemail}[1]{\gdef\hc@contactemail{#1}}
+\newcommand{\hcpubtype}[1]{\gdef\hc@pubtype{#1}}
+
+%% Clickable DOI / arXiv link shorthands & metadata pill helpers
+\newcommand{\hcdoilink}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\hcarxivlink}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hcdoi}{\@ifstar{\hc@doi@metaonly}{\hc@doi@withpill}}
+\newcommand{\hc@doi@metaonly}[1]{\gdef\hc@doi{#1}}
+\newcommand{\hc@doi@withpill}[2][DOI]{\gdef\hc@doi{#2}\hcmetadata[#1]{\hcdoilink{#2}}}
+
+%% Unified key-value metadata & label configuration: \hcsetup{...}
+\define@key{hcmeta}{title}{\title{#1}}
+\define@key{hcmeta}{subtitle}{\ifhc@acmart\subtitle{#1}\else\gdef\hc@subtitle{#1}\fi}
+\define@key{hcmeta}{reportlabel}{\gdef\hc@reportlabel{#1}}
+\define@key{hcmeta}{reportbadge}{\gdef\hc@reportbadge{#1}}
+\define@key{hcmeta}{reportdate}{\gdef\hc@reportdate{#1}}
+\define@key{hcmeta}{titlezh}{\gdef\hc@titlezh{#1}}
+\define@key{hcmeta}{subtitlezh}{\gdef\hc@subtitlezh{#1}}
+\define@key{hcmeta}{shorttitle}{\gdef\hc@shorttitle{#1}}
+\define@key{hcmeta}{shorttitlezh}{\gdef\hc@shorttitlezh{#1}}
+\define@key{hcmeta}{shortauthors}{\gdef\hc@shortauthors{#1}}
+\define@key{hcmeta}{shortauthorszh}{\gdef\hc@shortauthorszh{#1}}
+\define@key{hcmeta}{keywords}{\gdef\hc@keywords{#1}}
+\define@key{hcmeta}{keywordszh}{\gdef\hc@keywordszh{#1}}
+\define@key{hcmeta}{subject}{\gdef\hc@subject{#1}}
+\define@key{hcmeta}{creator}{\gdef\hc@creator{#1}}
+\define@key{hcmeta}{pdftitle}{\gdef\hc@pdftitle{#1}}
+\define@key{hcmeta}{pdfauthor}{\gdef\hc@pdfauthor{#1}}
+\define@key{hcmeta}{pdfkeywords}{\gdef\hc@pdfkeywords{#1}}
+\define@key{hcmeta}{pdflang}{\gdef\hc@pdflang{#1}}
+\define@key{hcmeta}{doi}{\gdef\hc@doi{#1}}
+\define@key{hcmeta}{arxiv}{\gdef\hc@arxiv{#1}}
+\define@key{hcmeta}{license}{\gdef\hc@license{#1}}
+\define@key{hcmeta}{licenseurl}{\gdef\hc@licenseurl{#1}}
+\define@key{hcmeta}{venue}{\gdef\hc@venue{#1}}
+\define@key{hcmeta}{publisher}{\gdef\hc@publisher{#1}}
+\define@key{hcmeta}{pubtype}{\gdef\hc@pubtype{#1}}
+\define@key{hcmeta}{url}{\gdef\hc@url{#1}}
+\define@key{hcmeta}{pdfurl}{\gdef\hc@url{#1}}
+\define@key{hcmeta}{contactemail}{\gdef\hc@contactemail{#1}}
+\define@key{hcmeta}{version}{\gdef\hc@version{#1}}
+%% Localized label overrides
+\define@key{hcmeta}{abstractlabel}{\gdef\hc@lbl@abstract{#1}}
+\define@key{hcmeta}{abstractzhlabel}{\gdef\hc@lbl@abstractzh{#1}}
+\define@key{hcmeta}{keywordslabel}{\gdef\hc@lbl@keywords{#1}}
+\define@key{hcmeta}{keywordszhlabel}{\gdef\hc@lbl@keywordszh{#1}}
+\define@key{hcmeta}{figurelabel}{\gdef\hc@lbl@figure{#1}}
+\define@key{hcmeta}{tablelabel}{\gdef\hc@lbl@table{#1}}
+\define@key{hcmeta}{listinglabel}{\gdef\hc@lbl@listing{#1}}
+\define@key{hcmeta}{algorithmlabel}{\gdef\hc@lbl@algorithm{#1}}
+\define@key{hcmeta}{theoremlabel}{\gdef\hc@lbl@theorem{#1}}
+\define@key{hcmeta}{definitionlabel}{\gdef\hc@lbl@definition{#1}}
+\define@key{hcmeta}{propositionlabel}{\gdef\hc@lbl@proposition{#1}}
+\define@key{hcmeta}{referenceslabel}{\gdef\hc@lbl@references{#1}}
+\define@key{hcmeta}{orcidlistlabel}{\gdef\hc@lbl@orcidlist{#1}}
+\define@key{hcmeta}{envcardlabel}{\gdef\hc@lbl@envcard{#1}}
+
+\newcommand{\hcsetup}[1]{\setkeys{hcmeta}{#1}}
+
+%% Abstract environments (English/default `abstract` + Chinese `abstractzh`)
+\long\def\hc@saveabstractzh#1{\long\gdef\hc@abstractzh{#1}}
+\newenvironment{abstractzh}{\Collect@Body\hc@saveabstractzh}{}
+
+\ifhc@acmart\else
+  \newcommand{\subtitle}[1]{\gdef\hc@subtitle{#1}}
+  \def\@subtitle{}
+  \newcommand{\shorttitle}[1]{\gdef\hc@shorttitle{#1}}
+  \newcommand{\shortauthors}[1]{\gdef\hc@shortauthors{#1}}
+  \def\@abstract{}
+  \long\def\hc@saveabstract#1{\long\gdef\@abstract{#1}}
+  \renewenvironment{abstract}{\Collect@Body\hc@saveabstract}{}
+\fi
+
+%% Author declaration: \hcauthor[affil/notes]{Full Name}{ORCID-or-empty}
+\newcommand{\hcauthor}[3][]{%
+  \global\advance\hc@authorcount by 1\relax
+  \ifnum\hc@authorcount>1\relax
+    \gappto\hc@authors@render{\hspace{0.85em}}%
+    \gappto\hc@authors@plain{, }%
+  \fi
+  \gappto\hc@authors@render{%
+    \mbox{%
+      {\sffamily\bfseries\color{hcInk}#2}%
+      \ifstrempty{#1}{}{\textsuperscript{\sffamily\color{hcPrimaryDeep}#1}}%
+      \hcorcid{#3}%
+    }%
+  }%
+  \gappto\hc@authors@plain{#2}%
+  \ifstrempty{#3}{}{%
+    \global\advance\hc@orcidcount by 1\relax
+    \gappto\hc@authors@orcidlist{%
+      \hc@orcidrow{#2}{#3}%
+    }%
+  }%
+}
+
+%% Affiliation declaration: \hcaffiliation[idx]{Institution Name}
+\newcommand{\hcaffiliation}[2][]{%
+  \global\advance\hc@affilcount by 1\relax
+  \ifnum\hc@affilcount>1\relax
+    \gappto\hc@affiliations{\hspace{1.05em}}%
+  \fi
+  \gappto\hc@affiliations{%
+    \mbox{%
+      \ifstrempty{#1}{}{\textsuperscript{\sffamily\bfseries\color{hcPrimaryDeep}#1}\hspace{0.15em}}%
+      {\sffamily\color{hcMuted}#2}%
+    }%
+  }%
+}
+
+%% Author notes & Correspondence
+\newcommand{\hcauthornote}[1]{%
+  \global\advance\hc@notecount by 1\relax
+  \ifnum\hc@notecount>1\relax
+    \gappto\hc@authornotes{\hspace{0.75em}\textcolor{hcPrimaryBorder}{\textperiodcentered}\hspace{0.75em}}%
+  \fi
+  \gappto\hc@authornotes{{\sffamily\color{hcMuted}#1}}%
+}
+
+\newif\ifhc@in@corresp \hc@in@correspfalse
+\newcommand{\hcemail}[1]{%
+  \ifhc@in@corresp
+    \ifx\hc@contactemail\@empty
+      \gdef\hc@contactemail{#1}%
+      \@ifpackageloaded{hyperxmp}{\hypersetup{pdfcontactemail={#1}}}{}%
+    \fi
+  \fi
+  \href{mailto:#1}{\nolinkurl{#1}}%
+}
+\newcommand{\hccorrespondence}[1]{\gdef\hc@correspondence{#1}}
+
+%% Resource link shorthand helpers
+\newcommand{\hcghlink}[1]{\href{https://github.com/#1}{#1}}
+\newcommand{\hchflink}[1]{\href{https://huggingface.co/#1}{#1}}
+
+%% Automatic FontAwesome5 icon mapper for \hcmetadata[Label]{Value} (EN + ZH)
+\newcommand{\hc@metaicon}[1]{%
+  \begingroup\noexpandarg
+  \IfStrEqCase{#1}{%
+    {Code}{\textcolor{hcPrimaryDeep}{\faGithub}}%
+    {GitHub}{\textcolor{hcPrimaryDeep}{\faGithub}}%
+    {代码}{\textcolor{hcPrimaryDeep}{\faGithub}}%
+    {源码}{\textcolor{hcPrimaryDeep}{\faGithub}}%
+    {Models}{\textcolor{hcAccentDeep}{\faCube}}%
+    {Weights}{\textcolor{hcAccentDeep}{\faCube}}%
+    {Hugging Face}{\textcolor{hcAccentDeep}{\faCube}}%
+    {模型}{\textcolor{hcAccentDeep}{\faCube}}%
+    {权重}{\textcolor{hcAccentDeep}{\faCube}}%
+    {Dataset}{\textcolor{hcPrimaryDeep}{\faDatabase}}%
+    {Data}{\textcolor{hcPrimaryDeep}{\faDatabase}}%
+    {数据}{\textcolor{hcPrimaryDeep}{\faDatabase}}%
+    {数据集}{\textcolor{hcPrimaryDeep}{\faDatabase}}%
+    {Project}{\textcolor{hcPrimaryDeep}{\faGlobe}}%
+    {Website}{\textcolor{hcPrimaryDeep}{\faGlobe}}%
+    {Project Page}{\textcolor{hcPrimaryDeep}{\faGlobe}}%
+    {项目}{\textcolor{hcPrimaryDeep}{\faGlobe}}%
+    {主页}{\textcolor{hcPrimaryDeep}{\faGlobe}}%
+    {Demo}{\textcolor{hcAccentDeep}{\faPlayCircle}}%
+    {演示}{\textcolor{hcAccentDeep}{\faPlayCircle}}%
+    {Leaderboard}{\textcolor{hcAccentDeep}{\faTrophy}}%
+    {榜单}{\textcolor{hcAccentDeep}{\faTrophy}}%
+    {Paper}{\textcolor{hcPrimaryDeep}{\faFileAlt}}%
+    {Preprint}{\textcolor{hcPrimaryDeep}{\faFileAlt}}%
+    {arXiv}{\textcolor{hcPrimaryDeep}{\faFileAlt}}%
+    {论文}{\textcolor{hcPrimaryDeep}{\faFileAlt}}%
+    {预印本}{\textcolor{hcPrimaryDeep}{\faFileAlt}}%
+    {Archive}{\textcolor{hcPrimaryDeep}{\faArchive}}%
+    {DOI}{\textcolor{hcPrimaryDeep}{\faArchive}}%
+    {Zenodo}{\textcolor{hcPrimaryDeep}{\faArchive}}%
+    {归档}{\textcolor{hcPrimaryDeep}{\faArchive}}%
+    {License}{\textcolor{hcAccentDeep}{\faBalanceScale}}%
+    {许可}{\textcolor{hcAccentDeep}{\faBalanceScale}}%
+    {Verification}{\textcolor{hcPrimaryDeep}{\faCheckCircle}}%
+    {Audit}{\textcolor{hcPrimaryDeep}{\faCheckCircle}}%
+    {复现}{\textcolor{hcPrimaryDeep}{\faCheckCircle}}%
+    {核验}{\textcolor{hcPrimaryDeep}{\faCheckCircle}}%
+    {Blog}{\textcolor{hcAccentDeep}{\faPenNib}}%
+    {博客}{\textcolor{hcAccentDeep}{\faPenNib}}%
+    {Docs}{\textcolor{hcPrimaryDeep}{\faBookOpen}}%
+    {文档}{\textcolor{hcPrimaryDeep}{\faBookOpen}}%
+  }[\textcolor{hcPrimaryDeep}{\faLink}]%
+  \endgroup
+}
+
+\newcommand{\hcmetadata}[2][Link]{%
+  \global\advance\hc@metacount by 1\relax
+  \ifnum\hc@metacount=1\relax
+    \gappto\hc@metadata{\hc@metapill[1]{#1}{#2}}%
+  \else
+    \gappto\hc@metadata{\hspace{0.42em}\allowbreak\hc@metapill[0]{#1}{#2}}%
+  \fi
+}
+
+%% Single-source bilingual resource pill: \hcmetabi{中文标签}{English Label}{Value}
+\newcommand{\hcmetabi}[3]{%
+  \ifhc@lang@en
+    \hcmetadata[#2]{#3}%
+  \else
+    \hcmetadata[#1]{#3}%
+  \fi
+}
+
+%% Single-source bilingual DOI pill + metadata setter: \hcdoibi[中文]{EN}{10.xxxx/...}
+\newcommand{\hcdoibi}[3][DOI]{%
+  \gdef\hc@doi{#3}%
+  \ifhc@lang@en
+    \hcmetadata[#2]{\hcdoilink{#3}}%
+  \else
+    \hcmetadata[#1]{\hcdoilink{#3}}%
+  \fi
+}
+
+\DeclareRobustCommand{\hc@metapill}[3][0]{%
+  \ifhc@theme@claude
+    \ifnum#1=1\relax
+      \tcbox[
+        on line, enhanced,
+        colback=hcInk, colframe=hcInk,
+        boxrule=0.45pt, arc=5.5pt,
+        boxsep=0pt, left=6pt, right=6.5pt, top=2.6pt, bottom=2.6pt,
+        nobeforeafter, tcbox raise base
+      ]{%
+        \begingroup
+        \colorlet{hcUrlColor}{hcCanvas}\colorlet{hcLinkColor}{hcCanvas}%
+        \colorlet{hcPrimaryDeep}{hcPrimary}\colorlet{hcAccentDeep}{hcPrimary}%
+        \sffamily\fontsize{7.4}{8.8}\selectfont
+        \hc@metaicon{#2}\hspace{0.34em}%
+        {\bfseries\color{hcCanvas}#2}\hspace{0.28em}%
+        \textcolor{hcMuted}{\textbar}\hspace{0.28em}%
+        {\color{hcCanvas}#3}%
+        \endgroup
+      }%
+    \else
+      \tcbox[
+        on line, enhanced,
+        colback=hcCardBg, colframe=hcLine,
+        boxrule=0.45pt, arc=5.5pt,
+        boxsep=0pt, left=5.5pt, right=6pt, top=2.5pt, bottom=2.5pt,
+        nobeforeafter, tcbox raise base
+      ]{%
+        \sffamily\fontsize{7.4}{8.8}\selectfont
+        \hc@metaicon{#2}\hspace{0.32em}%
+        {\bfseries\color{hcInk}#2}\hspace{0.26em}%
+        \textcolor{hcMuted}{/}\hspace{0.26em}%
+        {\color{hcUrlColor}#3}%
+      }%
+    \fi
+  \else\ifhc@theme@apple
+    \ifnum#1=1\relax
+      \tcbox[
+        on line, enhanced,
+        colback=hcPrimary, frame hidden,
+        boxrule=0pt, arc=8.5pt,
+        boxsep=0pt, left=7pt, right=7.5pt, top=2.8pt, bottom=2.8pt,
+        nobeforeafter, tcbox raise base
+      ]{%
+        \begingroup
+        \colorlet{hcUrlColor}{hcSurface}\colorlet{hcLinkColor}{hcSurface}%
+        \colorlet{hcPrimaryDeep}{hcSurface}\colorlet{hcAccentDeep}{hcSurface}%
+        \sffamily\fontsize{7.4}{8.8}\selectfont
+        \hc@metaicon{#2}\hspace{0.34em}%
+        {\bfseries\color{hcSurface}#2}\hspace{0.30em}%
+        \textcolor{hcPrimaryBorder}{\textbar}\hspace{0.30em}%
+        {\color{hcSurface}#3}%
+        \endgroup
+      }%
+    \else
+      \tcbox[
+        on line, enhanced,
+        colback=hcCanvas, frame hidden,
+        boxrule=0pt, arc=8.5pt,
+        boxsep=0pt, left=6pt, right=6.5pt, top=2.6pt, bottom=2.6pt,
+        nobeforeafter, tcbox raise base
+      ]{%
+        \sffamily\fontsize{7.4}{8.8}\selectfont
+        \hc@metaicon{#2}\hspace{0.32em}%
+        {\bfseries\color{hcInk}#2}\hspace{0.30em}%
+        \textcolor{hcLine}{|}\hspace{0.30em}%
+        {\color{hcUrlColor}#3}%
+      }%
+    \fi
+  \else
+    \tcbox[
+      on line,
+      enhanced,
+      colback=hcSurface,
+      colframe=hcLine,
+      boxrule=0.55pt,
+      arc=4.5pt,
+      boxsep=0pt,
+      left=5.5pt, right=6pt, top=2.6pt, bottom=2.6pt,
+      nobeforeafter,
+      tcbox raise base
+    ]{%
+      \sffamily\fontsize{7.5}{9}\selectfont
+      \hc@metaicon{#2}\hspace{0.35em}%
+      {\bfseries\color{hcPrimaryDark}#2}\hspace{0.32em}%
+      \textcolor{hcLine}{|}\hspace{0.32em}%
+      {\color{hcUrlColor}#3}%
+    }%
+  \fi\fi
+}
+
+%% -----------------------------------------------------------------------------
+%% 9. Multilingual Content Helpers (Single Source -> EN / ZH / Bilingual!)
+%% -----------------------------------------------------------------------------
+\newcommand{\hcifen}[1]{\ifhc@lang@en#1\fi}
+\newcommand{\hcifzh}[1]{\ifhc@lang@zh#1\fi}
+\newcommand{\hcifbi}[1]{\ifhc@lang@bi#1\fi}
+
+%% Inline bilingual term: \hcbi{中文}{English} (bookmark & PDF-metadata safe)
+\DeclareRobustCommand{\hcbi}[2]{%
+  \ifhc@lang@en #2%
+  \else\ifhc@lang@zh #1%
+  \else
+    \ifhc@bi@enzh #2\texorpdfstring{\hspace{0.26em}{\color{hcMuted}(#1)}}{ (#1)}%
+    \else #1\texorpdfstring{\hspace{0.26em}{\color{hcMuted}(#2)}}{ (#2)}\fi
+  \fi\fi
+}
+
+%% Separator bilingual label: \hcbisep{中文}{English} (bookmark & PDF-metadata safe)
+\DeclareRobustCommand{\hcbisep}[2]{%
+  \ifhc@lang@en #2%
+  \else\ifhc@lang@zh #1%
+  \else
+    \ifhc@bi@enzh #2\texorpdfstring{\;\textperiodcentered\;}{ / }#1%
+    \else #1\texorpdfstring{\;\textperiodcentered\;}{ / }#2\fi
+  \fi\fi
+}
+
+%% Bilingual headings (bookmark-safe via \texorpdfstring)
+\newcommand{\hcsecbi}[2]{%
+  \ifhc@lang@en
+    \section{#2}%
+  \else\ifhc@lang@zh
+    \section{#1}%
+  \else
+    \ifhc@bi@enzh
+      \section[\texorpdfstring{#2 (#1)}{#2 (#1)}]{#2\texorpdfstring{\hspace{0.42em}{\normalfont\sffamily\fontsize{8.8}{11.2}\selectfont\color{hcPrimaryDeep}#1}}{ (#1)}}%
+    \else
+      \section[\texorpdfstring{#1 (#2)}{#1 (#2)}]{#1\texorpdfstring{\hspace{0.42em}{\normalfont\sffamily\fontsize{8.6}{11.0}\selectfont\color{hcPrimaryDeep}#2}}{ (#2)}}%
+    \fi
+  \fi\fi
+}
+
+\newcommand{\hcsecbistar}[2]{%
+  \ifhc@lang@en
+    \section*{#2}%
+  \else\ifhc@lang@zh
+    \section*{#1}%
+  \else
+    \ifhc@bi@enzh
+      \section*{#2\texorpdfstring{\hspace{0.42em}{\normalfont\sffamily\fontsize{8.8}{11.2}\selectfont\color{hcPrimaryDeep}#1}}{ (#1)}}%
+    \else
+      \section*{#1\texorpdfstring{\hspace{0.42em}{\normalfont\sffamily\fontsize{8.6}{11.0}\selectfont\color{hcPrimaryDeep}#2}}{ (#2)}}%
+    \fi
+  \fi\fi
+}
+
+\newcommand{\hcsubsecbi}[2]{%
+  \Needspace{3.8\baselineskip}%
+  \ifhc@lang@en
+    \subsection{#2}%
+  \else\ifhc@lang@zh
+    \subsection{#1}%
+  \else
+    \ifhc@bi@enzh
+      \subsection[\texorpdfstring{#2 (#1)}{#2 (#1)}]{#2\texorpdfstring{\hspace{0.38em}{\normalfont\sffamily\fontsize{8.3}{10.5}\selectfont\color{hcMuted}#1}}{ (#1)}}%
+    \else
+      \subsection[\texorpdfstring{#1 (#2)}{#1 (#2)}]{#1\texorpdfstring{\hspace{0.38em}{\normalfont\sffamily\fontsize{8.2}{10.4}\selectfont\color{hcMuted}#2}}{ (#2)}}%
+    \fi
+  \fi\fi
+}
+
+\newcommand{\hcparbi}[2]{%
+  \ifhc@lang@en
+    \paragraph{#2}%
+  \else\ifhc@lang@zh
+    \paragraph{#1}%
+  \else
+    \ifhc@bi@enzh
+      \paragraph{#2\texorpdfstring{\,{\normalfont\sffamily\fontsize{7.8}{10}\selectfont\color{hcMuted}(#1)}}{ (#1)}}%
+    \else
+      \paragraph{#1\texorpdfstring{\,{\normalfont\sffamily\fontsize{7.8}{10}\selectfont\color{hcMuted}(#2)}}{ (#2)}}%
+    \fi
+  \fi\fi
+}
+
+%% Paired bilingual paragraph block: \hcbipair{中文段落}{English paragraph}
+%% Renders cleanly as a single-language paragraph in en/zh modes, and as a
+%% visually distinct paired block in bilingual mode for effortless scanning.
+\newcommand{\hcbipair}[2]{%
+  \ifhc@lang@en
+    #2\par
+  \else\ifhc@lang@zh
+    #1\par
+  \else
+    \ifhc@bi@enzh
+      \noindent{\color{hcInk}#2\par}%
+      \vskip 2.2pt%
+      \noindent{\fontsize{8.45}{11.8}\selectfont\color{hcInk!84!hcMuted}#1\par}%
+      \vskip 4.8pt%
+    \else
+      \noindent{\fontsize{8.8}{12.5}\selectfont\color{hcInk}#1\par}%
+      \vskip 2.2pt%
+      \noindent{\fontsize{8.35}{10.9}\selectfont\color{hcInk!84!hcMuted}#2\par}%
+      \vskip 4.8pt%
+    \fi
+  \fi\fi
+}
+
+%% Bilingual figure / table caption helper: \hcbicaption{中文图注}{English caption}
+\newcommand{\hcbicaption}[2]{%
+  \ifhc@lang@en
+    \caption{#2}%
+  \else\ifhc@lang@zh
+    \caption{#1}%
+  \else
+    \ifhc@bi@enzh
+      \caption[#2]{#2\protect\\[1.5pt]{\fontsize{7.4}{9.8}\selectfont\color{hcMuted!90!hcInk}#1}}%
+    \else
+      \caption[#1]{#1\protect\\[1.5pt]{\fontsize{7.4}{9.6}\selectfont\color{hcMuted!90!hcInk}#2}}%
+    \fi
+  \fi\fi
+}
+
+%% -----------------------------------------------------------------------------
+%% 10. Layered Inline Highlight & Table Delta Badge System
+%% -----------------------------------------------------------------------------
+\DeclareRobustCommand{\hlprimary}[1]{%
+  \ifhc@theme@claude
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft!72!hcCanvas,
+      frame hidden,
+      boxrule=0pt,
+      arc=1.5pt,
+      boxsep=0pt,
+      left=2.2pt, right=2.2pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\bfseries\color{hcPrimaryDark}#1}%
+  \else\ifhc@theme@apple
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft,
+      frame hidden,
+      boxrule=0pt,
+      arc=3pt,
+      boxsep=0pt,
+      left=2.8pt, right=2.8pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\bfseries\color{hcPrimaryDeep}#1}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimaryBg,
+      colframe=hcPrimaryBorder!80!hcSurface,
+      boxrule=0.35pt,
+      arc=2.5pt,
+      boxsep=0pt,
+      left=2.6pt, right=2.6pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\bfseries\color{hcPrimaryDark}#1}%
+  \fi\fi
+}
+\DeclareRobustCommand{\hlaccent}[1]{%
+  \ifhc@theme@claude
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft!78!hcCanvas,
+      frame hidden,
+      boxrule=0pt,
+      arc=1.5pt,
+      boxsep=0pt,
+      left=2.2pt, right=2.2pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\bfseries\color{hcAccentDark}#1}%
+  \else\ifhc@theme@apple
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft,
+      frame hidden,
+      boxrule=0pt,
+      arc=3pt,
+      boxsep=0pt,
+      left=2.8pt, right=2.8pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\bfseries\color{hcAccentDeep}#1}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentBg,
+      colframe=hcAccentBorder!85!hcSurface,
+      boxrule=0.35pt,
+      arc=2.5pt,
+      boxsep=0pt,
+      left=2.6pt, right=2.6pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\bfseries\color{hcAccentDark}#1}%
+  \fi\fi
+}
+\let\hlblue\hlprimary
+\let\hlpink\hlaccent
+
+\DeclareRobustCommand{\hcbadge}[1]{%
+  \ifhc@theme@claude
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft!80!hcCanvas, colframe=hcPrimaryBorder!70!hcLine,
+      boxrule=0.35pt, arc=4pt,
+      boxsep=0pt, left=4pt, right=4pt, top=1.2pt, bottom=1.2pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.6}{7.8}\selectfont\color{hcPrimaryDark}#1}%
+  \else\ifhc@theme@apple
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft, frame hidden,
+      boxrule=0pt, arc=4pt,
+      boxsep=0pt, left=4.5pt, right=4.5pt, top=1.2pt, bottom=1.2pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.7}{8}\selectfont\color{hcPrimaryDeep}#1}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft, colframe=hcPrimaryBorder,
+      boxrule=0.45pt, arc=3pt,
+      boxsep=0pt, left=4pt, right=4pt, top=1.2pt, bottom=1.2pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.8}{8}\selectfont\color{hcPrimaryDark}#1}%
+  \fi\fi
+}
+\DeclareRobustCommand{\hcpinkbadge}[1]{%
+  \ifhc@theme@claude
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft!85!hcCanvas, colframe=hcAccentBorder!70!hcLine,
+      boxrule=0.35pt, arc=4pt,
+      boxsep=0pt, left=4pt, right=4pt, top=1.2pt, bottom=1.2pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.6}{7.8}\selectfont\color{hcAccentDark}#1}%
+  \else\ifhc@theme@apple
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft, frame hidden,
+      boxrule=0pt, arc=4pt,
+      boxsep=0pt, left=4.5pt, right=4.5pt, top=1.2pt, bottom=1.2pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.7}{8}\selectfont\color{hcAccentDeep}#1}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft, colframe=hcAccentBorder,
+      boxrule=0.45pt, arc=3pt,
+      boxsep=0pt, left=4pt, right=4pt, top=1.2pt, bottom=1.2pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.8}{8}\selectfont\color{hcAccentDark}#1}%
+  \fi\fi
+}
+
+\DeclareRobustCommand{\gain}[1]{%
+  \hspace{0.25em}%
+  \ifhc@theme@claude
+    {\sffamily\bfseries\fontsize{6.6}{7.6}\selectfont\color{hcPrimaryDeep}#1}%
+  \else\ifhc@theme@apple
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft, frame hidden,
+      boxrule=0pt, arc=3.5pt,
+      boxsep=0pt, left=2.8pt, right=2.8pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.3}{7.4}\selectfont\color{hcPrimaryDeep}#1}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcPrimarySoft!85!hcSurface,
+      colframe=hcPrimaryBorder!85!hcSurface,
+      boxrule=0.35pt, arc=2.4pt,
+      boxsep=0pt, left=2.5pt, right=2.5pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.3}{7.4}\selectfont\color{hcPrimaryDark}#1}%
+  \fi\fi
+}
+\DeclareRobustCommand{\speedup}[1]{%
+  \hspace{0.25em}%
+  \ifhc@theme@claude
+    {\sffamily\bfseries\fontsize{6.6}{7.6}\selectfont\color{hcAccentDeep}#1}%
+  \else\ifhc@theme@apple
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft, frame hidden,
+      boxrule=0pt, arc=3.5pt,
+      boxsep=0pt, left=2.8pt, right=2.8pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.3}{7.4}\selectfont\color{hcAccentDeep}#1}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcAccentSoft!85!hcSurface,
+      colframe=hcAccentBorder!90!hcSurface,
+      boxrule=0.35pt, arc=2.4pt,
+      boxsep=0pt, left=2.5pt, right=2.5pt, top=0.9pt, bottom=0.9pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{6.3}{7.4}\selectfont\color{hcAccentDark}#1}%
+  \fi\fi
+}
+\let\drop\speedup
+
+%% Keyword tag renderer (Health-Card capsules vs Claude oatmeal editorial tags vs Apple white chips)
+\newcount\hc@kwidx
+\newcommand{\hc@renderkeywords}[1]{%
+  \hc@kwidx=0\relax
+  \renewcommand*{\do}[1]{%
+    \advance\hc@kwidx by 1\relax
+    \ifhc@theme@claude
+      \tcbox[
+        on line, enhanced,
+        colback=hcCardBg, colframe=hcLine,
+        boxrule=0.35pt, arc=4pt,
+        boxsep=0pt, left=4.5pt, right=4.5pt, top=1.6pt, bottom=1.6pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\fontsize{7.1}{8.4}\selectfont\color{hcInk}##1}%
+      \hspace{0.32em}\allowbreak%
+    \else\ifhc@theme@apple
+      \tcbox[
+        on line, enhanced,
+        colback=hcSurface, frame hidden,
+        boxrule=0pt, arc=4.5pt,
+        boxsep=0pt, left=5.2pt, right=5.2pt, top=1.8pt, bottom=1.8pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\fontsize{7.1}{8.4}\selectfont\color{hcInk}##1}%
+      \hspace{0.32em}\allowbreak%
+    \else
+      \ifodd\hc@kwidx
+        \tcbox[
+          on line, enhanced,
+          colback=hcPrimaryBg, colframe=hcPrimaryBorder!85!hcSurface,
+          boxrule=0.4pt, arc=3.5pt,
+          boxsep=0pt, left=4.5pt, right=4.5pt, top=1.6pt, bottom=1.6pt,
+          nobeforeafter, tcbox raise base
+        ]{\sffamily\fontsize{7.1}{8.4}\selectfont\color{hcPrimaryDark}##1}%
+      \else
+        \tcbox[
+          on line, enhanced,
+          colback=hcAccentBg, colframe=hcAccentBorder!90!hcSurface,
+          boxrule=0.4pt, arc=3.5pt,
+          boxsep=0pt, left=4.5pt, right=4.5pt, top=1.6pt, bottom=1.6pt,
+          nobeforeafter, tcbox raise base
+        ]{\sffamily\fontsize{7.1}{8.4}\selectfont\color{hcAccentDark}##1}%
+      \fi
+      \hspace{0.32em}\allowbreak%
+    \fi\fi
+  }%
+  \expandafter\docsvlist\expandafter{#1}%
+}
+
+%% -----------------------------------------------------------------------------
+%% 11. Signature Health-Card Header Card (\maketitle, EN / ZH / Bilingual)
+%% -----------------------------------------------------------------------------
+\newbox\hc@titlebox
+
+\newcommand{\hc@drawribbon}{%
+  \ifhc@ribbon@gradient
+    \begin{scope}
+      \ifhc@theme@apple
+        \clip[rounded corners=9pt] (frame.south west) rectangle (frame.north east);
+        \shade[shading=hcRibbonGrad]
+          ([yshift=-1.8pt]frame.north west) rectangle (frame.north east);
+      \else\ifhc@theme@claude
+        \clip[rounded corners=6.5pt] (frame.south west) rectangle (frame.north east);
+        \shade[shading=hcRibbonGrad]
+          ([yshift=-2.2pt]frame.north west) rectangle (frame.north east);
+      \else
+        \clip[rounded corners=9pt] (frame.south west) rectangle (frame.north east);
+        \shade[shading=hcRibbonGrad]
+          ([yshift=-3.6pt]frame.north west) rectangle (frame.north east);
+      \fi\fi
+    \end{scope}
+  \else\ifhc@ribbon@stripe
+    \begin{scope}
+      \ifhc@theme@claude
+        \clip[rounded corners=6.5pt] (frame.south west) rectangle (frame.north east);
+      \else
+        \clip[rounded corners=9pt] (frame.south west) rectangle (frame.north east);
+      \fi
+      \fill[hcPrimary] ([yshift=-3.6pt]frame.north west)
+        rectangle ($(frame.north west)!0.20!(frame.north east)$);
+      \fill[hcAccent] ($([yshift=-3.6pt]frame.north west)!0.20!([yshift=-3.6pt]frame.north east)$)
+        rectangle ($(frame.north west)!0.40!(frame.north east)$);
+      \fill[hcSurface] ($([yshift=-3.6pt]frame.north west)!0.40!([yshift=-3.6pt]frame.north east)$)
+        rectangle ($(frame.north west)!0.60!(frame.north east)$);
+      \fill[hcAccent] ($([yshift=-3.6pt]frame.north west)!0.60!([yshift=-3.6pt]frame.north east)$)
+        rectangle ($(frame.north west)!0.80!(frame.north east)$);
+      \fill[hcPrimary] ($([yshift=-3.6pt]frame.north west)!0.80!([yshift=-3.6pt]frame.north east)$)
+        rectangle (frame.north east);
+    \end{scope}
+  \fi\fi
+}
+
+\newcommand{\hc@render@logoslot}{%
+  \ifhc@has@projectlogo
+    \hc@projectlogo
+    \ifhc@has@orglogo
+      \hspace{0.55em}\textcolor{hcLine}{\rule[-0.22em]{0.55pt}{1.35em}}\hspace{0.55em}%
+      \hc@orglogo
+    \fi
+  \else
+    \ifhc@has@orglogo
+      \hc@orglogo
+    \else
+      \ifx\hc@reportdate\@empty\else
+        {\sffamily\fontsize{8}{9.5}\selectfont\color{hcMuted}\hc@reportdate}%
+      \fi
+      \ifhc@showbrandmark
+        \hspace{0.55em}\hc@brandmark
+      \fi
+    \fi
+  \fi
+}
+
+%% Helper: render Header Title & Subtitle per language mode and theme voice
+\newcommand{\hc@render@titles}{%
+  \ifhc@lang@zh
+    %% Pure Chinese: prefer \titlezh if set, otherwise fall back to \title
+    \ifx\hc@titlezh\@empty
+      {\hc@hero@align\hc@title@font@zh\@title\par}%
+    \else
+      {\hc@hero@align\hc@title@font@zh\hc@titlezh\par}%
+    \fi
+    \ifx\hc@subtitlezh\@empty
+      \ifhc@acmart
+        \ifx\@subtitle\@empty\else
+          \vskip 3pt
+          {\hc@hero@align\sffamily\fontsize{10.0}{13.6}\selectfont\color{hcMuted}\@subtitle\par}%
+        \fi
+      \fi
+      \ifx\hc@subtitle\@empty\else
+        \vskip 3pt
+        {\hc@hero@align\sffamily\fontsize{10.0}{13.6}\selectfont\color{hcMuted}\hc@subtitle\par}%
+      \fi
+    \else
+      \vskip 3pt
+      {\hc@hero@align\sffamily\fontsize{10.0}{13.6}\selectfont\color{hcMuted}\hc@subtitlezh\par}%
+    \fi
+  \else\ifhc@lang@bi
+    %% Bilingual: paired ZH + EN titles with clear typographic hierarchy
+    \ifhc@bi@enzh
+      {\hc@hero@align\hc@title@font@bi@a\@title\par}%
+      \ifx\hc@titlezh\@empty\else
+        \vskip 3pt
+        {\hc@hero@align\hc@title@font@bi@b\hc@titlezh\par}%
+      \fi
+      \ifhc@acmart
+        \ifx\@subtitle\@empty\else
+          \vskip 2.4pt
+          {\hc@hero@align\sffamily\fontsize{8.9}{11.6}\selectfont\color{hcMuted}\@subtitle\par}%
+        \fi
+      \fi
+      \ifx\hc@subtitle\@empty\else
+        \vskip 2.4pt
+        {\hc@hero@align\sffamily\fontsize{8.9}{11.6}\selectfont\color{hcMuted}\hc@subtitle\par}%
+      \fi
+      \ifx\hc@subtitlezh\@empty\else
+        \vskip 1.8pt
+        {\hc@hero@align\sffamily\fontsize{8.6}{11.8}\selectfont\color{hcMuted}\hc@subtitlezh\par}%
+      \fi
+    \else
+      \ifx\hc@titlezh\@empty
+        {\hc@hero@align\hc@title@font@bi@a\@title\par}%
+      \else
+        {\hc@hero@align\hc@title@font@bi@a\hc@titlezh\par}%
+        \vskip 2.8pt
+        {\hc@hero@align\hc@title@font@bi@b\@title\par}%
+      \fi
+      \ifx\hc@subtitlezh\@empty\else
+        \vskip 2.4pt
+        {\hc@hero@align\sffamily\fontsize{8.8}{12.0}\selectfont\color{hcMuted}\hc@subtitlezh\par}%
+      \fi
+      \ifhc@acmart
+        \ifx\@subtitle\@empty\else
+          \vskip 1.6pt
+          {\hc@hero@align\sffamily\fontsize{8.5}{11.2}\selectfont\color{hcMuted}\@subtitle\par}%
+        \fi
+      \fi
+      \ifx\hc@subtitle\@empty\else
+        \vskip 1.6pt
+        {\hc@hero@align\sffamily\fontsize{8.5}{11.2}\selectfont\color{hcMuted}\hc@subtitle\par}%
+      \fi
+    \fi
+  \else
+    %% Pure English
+    {\hc@hero@align\hc@title@font@en\@title\par}%
+    \ifhc@acmart
+      \ifx\@subtitle\@empty\else
+        \vskip 3pt
+        {\hc@hero@align\sffamily\fontsize{10.4}{13.2}\selectfont\color{hcMuted}\@subtitle\par}%
+      \fi
+    \fi
+    \ifx\hc@subtitle\@empty\else
+      \vskip 3pt
+      {\hc@hero@align\sffamily\fontsize{10.4}{13.2}\selectfont\color{hcMuted}\hc@subtitle\par}%
+    \fi
+  \fi\fi
+}
+
+%% Helper: render Abstract + Keywords panel per language mode and theme
+\newcommand{\hc@abs@eyebrow}[2][en]{%
+  \ifhc@theme@claude
+    \IfStrEq{#1}{zh}{%
+      {\sffamily\bfseries\fontsize{8.4}{10.2}\selectfont\color{hcPrimaryDeep}#2\par}%
+    }{%
+      {\ttfamily\bfseries\fontsize{7.7}{9.4}\selectfont\color{hcPrimaryDeep}\hc@maybecaps{#2}\par}%
+    }%
+  \else\ifhc@theme@apple
+    {\sffamily\bfseries\fontsize{8.8}{10.4}\selectfont\color{hcInk}#2\par}%
+  \else
+    {\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{hcPrimaryDark}%
+      \tikz[baseline=-0.3ex]{\fill[hcPrimary] (0,0) circle (2.0pt); \fill[hcAccent] (5.2pt,0) circle (2.0pt);}%
+      \hspace{0.46em}#2\par}%
+  \fi\fi
+}
+
+\newcommand{\hc@kw@label}[4][en]{%
+  \ifhc@theme@claude
+    \IfStrEq{#1}{zh}{%
+      {\sffamily\bfseries\fontsize{#2}{#3}\selectfont\color{hcMuted}#4}%
+    }{%
+      {\ttfamily\bfseries\fontsize{#2}{#3}\selectfont\color{hcMuted}\hc@maybecaps{#4}}%
+    }%
+  \else
+    {\sffamily\bfseries\fontsize{#2}{#3}\selectfont\color{hcMuted}#4}%
+  \fi
+}
+
+\newif\ifhc@show@abscard \hc@show@abscardfalse
+
+\newcommand{\hc@render@abstractcard}{%
+  \hc@show@abscardfalse
+  \ifhc@lang@en
+    \ifx\@abstract\@empty\else\hc@show@abscardtrue\fi
+  \else
+    \ifx\@abstract\@empty\else\hc@show@abscardtrue\fi
+    \ifx\hc@abstractzh\@empty\else\hc@show@abscardtrue\fi
+  \fi
+  \ifhc@show@abscard
+    \vskip 8pt
+    \begin{tcolorbox}[
+      enhanced,
+      hc@abstractbox@skin
+    ]
+      \ifhc@lang@zh
+        %% Pure Chinese abstract
+        \hc@abs@eyebrow[zh]{\hc@lbl@abstractzh}%
+        \vskip 3.8pt
+        \ifx\hc@abstractzh\@empty
+          {\fontsize{8.75}{12.4}\selectfont\color{hcInk}\@abstract\par}%
+        \else
+          {\fontsize{8.75}{12.4}\selectfont\color{hcInk}\hc@abstractzh\par}%
+        \fi
+        \ifx\hc@keywordszh\@empty
+          \ifx\hc@keywords\@empty\else
+            \vskip 5.8pt
+            {\color{hcLine}\hrule height 0.45pt}%
+            \vskip 4.8pt
+            {\raggedright\linespread{1.32}\selectfont
+              \hc@kw@label[en]{7.3}{8.6}{\hc@lbl@keywordszh}\hspace{0.55em}%
+              \hc@renderkeywords{\hc@keywords}\par}%
+          \fi
+        \else
+          \vskip 5.8pt
+          {\color{hcLine}\hrule height 0.45pt}%
+          \vskip 4.8pt
+          {\raggedright\linespread{1.32}\selectfont
+            \hc@kw@label[zh]{7.3}{8.6}{\hc@lbl@keywordszh}\hspace{0.55em}%
+            \hc@renderkeywords{\hc@keywordszh}\par}%
+        \fi
+      \else\ifhc@lang@bi
+        %% Bilingual abstract card (compact dual-language layout for balanced Page 1)
+        \ifhc@bi@enzh
+          \ifx\@abstract\@empty\else
+            \hc@abs@eyebrow[en]{\hc@lbl@abstract}%
+            \vskip 2.4pt
+            {\fontsize{7.85}{10.1}\selectfont\color{hcInk}\@abstract\par}%
+          \fi
+          \ifx\hc@abstractzh\@empty\else
+            \ifx\@abstract\@empty\else
+              \vskip 4.0pt
+              {\color{hcLine!75!hcSurface}\hrule height 0.4pt}%
+              \vskip 3.8pt
+            \fi
+            \hc@abs@eyebrow[zh]{\hc@lbl@abstractzh}%
+            \vskip 2.4pt
+            {\fontsize{7.95}{10.9}\selectfont\color{hcInk}\hc@abstractzh\par}%
+          \fi
+        \else
+          \ifx\hc@abstractzh\@empty\else
+            \hc@abs@eyebrow[zh]{\hc@lbl@abstractzh}%
+            \vskip 2.4pt
+            {\fontsize{7.95}{10.9}\selectfont\color{hcInk}\hc@abstractzh\par}%
+          \fi
+          \ifx\@abstract\@empty\else
+            \ifx\hc@abstractzh\@empty\else
+              \vskip 4.0pt
+              {\color{hcLine!75!hcSurface}\hrule height 0.4pt}%
+              \vskip 3.8pt
+            \fi
+            \hc@abs@eyebrow[en]{\hc@lbl@abstract}%
+            \vskip 2.4pt
+            {\fontsize{7.85}{10.1}\selectfont\color{hcInk!88!hcMuted}\@abstract\par}%
+          \fi
+        \fi
+        %% Bilingual keyword rows
+        \ifboolexpr{ not test {\ifdefempty{\hc@keywordszh}} or not test {\ifdefempty{\hc@keywords}} }{%
+          \vskip 4.5pt
+          {\color{hcLine}\hrule height 0.45pt}%
+          \vskip 4.0pt
+          \ifhc@bi@enzh
+            \ifx\hc@keywords\@empty\else
+              {\raggedright\linespread{1.24}\selectfont
+                \hc@kw@label[en]{7.0}{8.2}{\hc@lbl@keywords}\hspace{0.5em}%
+                \hc@renderkeywords{\hc@keywords}\par}%
+            \fi
+            \ifx\hc@keywordszh\@empty\else
+              \ifx\hc@keywords\@empty\else\vskip 2.2pt\fi
+              {\raggedright\linespread{1.24}\selectfont
+                \hc@kw@label[zh]{7.0}{8.2}{\hc@lbl@keywordszh}\hspace{0.5em}%
+                \hc@renderkeywords{\hc@keywordszh}\par}%
+            \fi
+          \else
+            \ifx\hc@keywordszh\@empty\else
+              {\raggedright\linespread{1.24}\selectfont
+                \hc@kw@label[zh]{7.0}{8.2}{\hc@lbl@keywordszh}\hspace{0.5em}%
+                \hc@renderkeywords{\hc@keywordszh}\par}%
+            \fi
+            \ifx\hc@keywords\@empty\else
+              \ifx\hc@keywordszh\@empty\else\vskip 2.2pt\fi
+              {\raggedright\linespread{1.24}\selectfont
+                \hc@kw@label[en]{7.0}{8.2}{\hc@lbl@keywords}\hspace{0.5em}%
+                \hc@renderkeywords{\hc@keywords}\par}%
+            \fi
+          \fi
+        }{}%
+      \else
+        %% Pure English abstract (100% v1.1 identical)
+        \hc@abs@eyebrow[en]{\hc@lbl@abstract}%
+        \vskip 4pt
+        {\fontsize{8.75}{11.8}\selectfont\color{hcInk}\@abstract\par}%
+        \ifx\hc@keywords\@empty\else
+          \vskip 6.2pt
+          {\color{hcLine}\hrule height 0.45pt}%
+          \vskip 5.2pt
+          {\raggedright\linespread{1.32}\selectfont
+            \hc@kw@label[en]{7.3}{8.5}{\hc@lbl@keywords}\hspace{0.55em}%
+            \hc@renderkeywords{\hc@keywords}\par}%
+        \fi
+      \fi\fi
+    \end{tcolorbox}%
+  \fi
+}
+
+\newcommand{\hc@render@eyebrow}{%
+  \ifhc@theme@claude
+    \ifx\hc@reportlabel\@empty\else
+      \ifhc@lang@en
+        {\ttfamily\bfseries\fontsize{7.5}{9.0}\selectfont\color{hcPrimaryDeep}\hc@maybecaps{\hc@reportlabel}}%
+      \else
+        {\sffamily\bfseries\fontsize{7.7}{9.2}\selectfont\color{hcPrimaryDeep}\hc@reportlabel}%
+      \fi
+    \fi
+    \ifx\hc@reportbadge\@empty\else
+      \ifx\hc@reportlabel\@empty\else\hspace{0.5em}\fi
+      \tcbox[
+        on line, enhanced,
+        colback=hcBadgePillBg, colframe=hcBadgePillBorder,
+        boxrule=0.35pt, arc=5pt,
+        boxsep=0pt, left=5.5pt, right=5.5pt, top=2.0pt, bottom=2.0pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont\color{hcBadgePillInk}\hc@reportbadge}%
+    \fi
+  \else\ifhc@theme@apple
+    \ifx\hc@reportlabel\@empty\else
+      {\sffamily\bfseries\fontsize{8.0}{9.4}\selectfont\color{hcInk}\hc@reportlabel}%
+    \fi
+    \ifx\hc@reportbadge\@empty\else
+      \ifx\hc@reportlabel\@empty\else\hspace{0.5em}\textcolor{hcMuted}{\textperiodcentered}\hspace{0.5em}\fi
+      {\sffamily\fontsize{7.8}{9.2}\selectfont\color{hcMuted}\hc@reportbadge}%
+    \fi
+  \else
+    \ifx\hc@reportlabel\@empty\else
+      \tcbox[
+        on line, enhanced,
+        colback=hcReportPillBg, colframe=hcReportPillBorder,
+        boxrule=0.45pt, arc=4.5pt,
+        boxsep=0pt, left=6.5pt, right=6.5pt, top=2.4pt, bottom=2.4pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\bfseries\fontsize{7.3}{8.5}\selectfont\color{hcReportPillInk}\hc@maybecaps{\hc@reportlabel}}%
+    \fi
+    \ifx\hc@reportbadge\@empty\else
+      \hspace{0.45em}%
+      \tcbox[
+        on line, enhanced,
+        colback=hcBadgePillBg, colframe=hcBadgePillBorder,
+        boxrule=0.45pt, arc=4.5pt,
+        boxsep=0pt, left=6pt, right=6pt, top=2.4pt, bottom=2.4pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\bfseries\fontsize{7.3}{8.5}\selectfont\color{hcBadgePillInk}\hc@reportbadge}%
+    \fi
+  \fi\fi
+  \ifboolexpr{ bool {hc@has@projectlogo} or bool {hc@has@orglogo} }{%
+    \ifx\hc@reportdate\@empty\else
+      \hspace{0.55em}\textcolor{hcLine}{\rule[-0.15em]{0.45pt}{0.85em}}\hspace{0.55em}%
+      {\sffamily\fontsize{7.7}{9}\selectfont\color{hcMuted}\hc@reportdate}%
+    \fi
+  }{}%
+}
+
+\newcommand{\hc@buildheadercard}{%
+  \begingroup
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \begin{tcolorbox}[
+    enhanced,
+    hc@headerbox@skin
+  ]
+    %% --- Top Eyebrow Row: Category Labels / Pills (+ Date) | Dual Logo Slot ---
+    \noindent
+    \begin{minipage}[c]{0.64\linewidth}
+      \raggedright
+      \hc@render@eyebrow
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.34\linewidth}
+      \raggedleft
+      \hc@render@logoslot
+    \end{minipage}
+
+    \ifhc@theme@apple
+      \vskip 5pt
+      {\color{hcNavRule}\hrule height 0.45pt}%
+      \vskip 8.5pt
+    \else
+      \vskip 7pt
+    \fi
+
+    %% --- Paper Title & Optional Subtitle (Language-Aware) ---
+    \hc@render@titles
+
+    %% --- Authors with Clickable Vector ORCID Icons ---
+    \ifnum\hc@authorcount>0\relax
+      \vskip 6.8pt
+      {\hc@hero@align\fontsize{9.6}{13.4}\selectfont\hc@authors@render\par}%
+    \fi
+
+    %% --- Affiliations ---
+    \ifnum\hc@affilcount>0\relax
+      \vskip 3.6pt
+      {\hc@hero@align\fontsize{8.3}{11.4}\selectfont\hc@affiliations\par}%
+    \fi
+
+    %% --- Author Notes & Correspondence ---
+    \ifnum\hc@notecount>0\relax
+      \vskip 2.8pt
+      {\hc@hero@align\fontsize{7.8}{10.6}\selectfont\hc@authornotes
+        \ifx\hc@correspondence\@empty\else
+          \hspace{0.85em}\textcolor{hcPrimaryBorder}{\textperiodcentered}\hspace{0.85em}%
+          \textcolor{hcPrimaryDeep}{\faEnvelope[regular]}\hspace{0.32em}%
+          {\sffamily\color{hcUrlColor}\hc@in@corresptrue\hc@correspondence\hc@in@correspfalse}%
+        \fi
+      \par}%
+    \else
+      \ifx\hc@correspondence\@empty\else
+        \vskip 2.8pt
+        {\hc@hero@align\fontsize{7.8}{10.6}\selectfont
+          \textcolor{hcPrimaryDeep}{\faEnvelope[regular]}\hspace{0.35em}%
+          {\sffamily\color{hcUrlColor}\hc@in@corresptrue\hc@correspondence\hc@in@correspfalse}\par}%
+      \fi
+    \fi
+
+    %% --- Resource Metadata Pill Bar ---
+    \ifnum\hc@metacount>0\relax
+      \vskip 7.2pt
+      {\hc@hero@align\linespread{\ifhc@layout@healthcard 1.34\else 1.44\fi}\selectfont\hc@metadata\par}%
+    \fi
+
+    %% --- Nested Pure-White Abstract Health Card ---
+    \hc@render@abstractcard
+  \end{tcolorbox}%
+  \endgroup
+}
+
+%% Resolve effective running headers & PDF metadata cleanly across modes
+\newcommand{\hc@resolve@running}{%
+  %% Effective short title
+  \ifhc@lang@zh
+    \ifx\hc@shorttitlezh\@empty
+      \ifx\hc@shorttitle\@empty
+        \ifx\hc@titlezh\@empty
+          \gdef\hc@effective@title{\@title}%
+        \else
+          \gdef\hc@effective@title{\hc@titlezh}%
+        \fi
+      \else
+        \gdef\hc@effective@title{\hc@shorttitle}%
+      \fi
+    \else
+      \gdef\hc@effective@title{\hc@shorttitlezh}%
+    \fi
+  \else
+    \ifx\hc@shorttitle\@empty
+      \ifhc@acmart
+        \ifx\shorttitle\@empty
+          \gdef\hc@effective@title{\@title}%
+        \else
+          \gdef\hc@effective@title{\shorttitle}%
+        \fi
+      \else
+        \gdef\hc@effective@title{\@title}%
+      \fi
+    \else
+      \gdef\hc@effective@title{\hc@shorttitle}%
+    \fi
+  \fi
+  %% Effective short authors
+  \ifhc@lang@zh
+    \ifx\hc@shortauthorszh\@empty
+      \ifx\hc@shortauthors\@empty
+        \gdef\hc@effective@authors{\hc@authors@plain}%
+      \else
+        \gdef\hc@effective@authors{\hc@shortauthors}%
+      \fi
+    \else
+      \gdef\hc@effective@authors{\hc@shortauthorszh}%
+    \fi
+  \else
+    \ifx\hc@shortauthors\@empty
+      \ifhc@acmart
+        \ifx\shortauthors\@empty
+          \gdef\hc@effective@authors{\hc@authors@plain}%
+        \else
+          \gdef\hc@effective@authors{\shortauthors}%
+        \fi
+      \else
+        \gdef\hc@effective@authors{\hc@authors@plain}%
+      \fi
+    \else
+      \gdef\hc@effective@authors{\hc@shortauthors}%
+    \fi
+  \fi
+  %% Resolve PDF title
+  \ifx\hc@pdftitle\@empty
+    \ifhc@lang@zh
+      \ifx\hc@titlezh\@empty
+        \gdef\hc@effective@pdftitle{\@title}%
+      \else
+        \gdef\hc@effective@pdftitle{\hc@titlezh}%
+      \fi
+    \else\ifhc@lang@bi
+      \ifx\hc@titlezh\@empty
+        \gdef\hc@effective@pdftitle{\@title}%
+      \else
+        \ifhc@bi@enzh
+          \gdef\hc@effective@pdftitle{\@title\ (\hc@titlezh)}%
+        \else
+          \gdef\hc@effective@pdftitle{\hc@titlezh\ (\@title)}%
+        \fi
+      \fi
+    \else
+      \gdef\hc@effective@pdftitle{\@title}%
+    \fi\fi
+  \else
+    \gdef\hc@effective@pdftitle{\hc@pdftitle}%
+  \fi
+  %% Resolve PDF subtitle (for XMP prism:subtitle)
+  \ifx\hc@subtitle\@empty
+    \ifhc@acmart\let\hc@raw@ensub\@subtitle\else\def\hc@raw@ensub{}\fi
+  \else
+    \let\hc@raw@ensub\hc@subtitle
+  \fi
+  \ifhc@lang@zh
+    \ifx\hc@subtitlezh\@empty
+      \global\let\hc@effective@pdfsubtitle\hc@raw@ensub
+    \else
+      \global\let\hc@effective@pdfsubtitle\hc@subtitlezh
+    \fi
+  \else\ifhc@lang@bi
+    \ifx\hc@subtitlezh\@empty
+      \global\let\hc@effective@pdfsubtitle\hc@raw@ensub
+    \else\ifx\hc@raw@ensub\@empty
+      \global\let\hc@effective@pdfsubtitle\hc@subtitlezh
+    \else
+      \ifhc@bi@enzh
+        \gdef\hc@effective@pdfsubtitle{\hc@raw@ensub\ (\hc@subtitlezh)}%
+      \else
+        \gdef\hc@effective@pdfsubtitle{\hc@subtitlezh\ (\hc@raw@ensub)}%
+      \fi
+    \fi\fi
+  \else
+    \global\let\hc@effective@pdfsubtitle\hc@raw@ensub
+  \fi\fi
+  %% Resolve PDF author
+  \ifx\hc@pdfauthor\@empty
+    \gdef\hc@effective@pdfauthor{\hc@authors@plain}%
+  \else
+    \gdef\hc@effective@pdfauthor{\hc@pdfauthor}%
+  \fi
+  %% Resolve PDF keywords
+  \ifx\hc@pdfkeywords\@empty
+    \ifhc@lang@en
+      \gdef\hc@effective@pdfkeywords{\hc@keywords}%
+    \else\ifhc@lang@zh
+      \ifx\hc@keywordszh\@empty
+        \gdef\hc@effective@pdfkeywords{\hc@keywords}%
+      \else
+        \gdef\hc@effective@pdfkeywords{\hc@keywordszh}%
+      \fi
+    \else
+      \ifx\hc@keywordszh\@empty
+        \gdef\hc@effective@pdfkeywords{\hc@keywords}%
+      \else
+        \ifx\hc@keywords\@empty
+          \gdef\hc@effective@pdfkeywords{\hc@keywordszh}%
+        \else
+          \ifhc@bi@enzh
+            \gdef\hc@effective@pdfkeywords{\hc@keywords, \hc@keywordszh}%
+          \else
+            \gdef\hc@effective@pdfkeywords{\hc@keywordszh, \hc@keywords}%
+          \fi
+        \fi
+      \fi
+    \fi\fi
+  \else
+    \gdef\hc@effective@pdfkeywords{\hc@pdfkeywords}%
+  \fi
+  %% Resolve PDF language (explicit pdflang or derived from lang/biorder)
+  \ifx\hc@pdflang\@empty
+    \ifhc@lang@zh
+      \gdef\hc@effective@pdflang{zh-CN}%
+    \else\ifhc@lang@bi
+      \ifhc@bi@enzh
+        \gdef\hc@effective@pdflang{en}%
+      \else
+        \gdef\hc@effective@pdflang{zh-CN}%
+      \fi
+    \else
+      \gdef\hc@effective@pdflang{en}%
+    \fi\fi
+  \else
+    \gdef\hc@effective@pdflang{\hc@pdflang}%
+  \fi
+  %% Resolve PDF publisher (explicit publisher, else venue)
+  \ifx\hc@publisher\@empty
+    \global\let\hc@effective@pdfpublisher\hc@venue
+  \else
+    \gdef\hc@effective@pdfpublisher{\hc@publisher}%
+  \fi
+  %% Resolve PDF subject (explicit \hcsubject, or auto-composed from venue/doi/arxiv/license)
+  \ifx\hc@subject\@empty
+    \def\hc@effective@pdfsubject{}%
+    \ifx\hc@venue\@empty\else\appto\hc@effective@pdfsubject{\hc@venue}\fi
+    \ifx\hc@version\@empty\else
+      \ifx\hc@effective@pdfsubject\@empty\else\appto\hc@effective@pdfsubject{ | }\fi
+      \appto\hc@effective@pdfsubject{\hc@version}%
+    \fi
+    \ifx\hc@arxiv\@empty\else
+      \ifx\hc@effective@pdfsubject\@empty\else\appto\hc@effective@pdfsubject{ | }\fi
+      \appto\hc@effective@pdfsubject{arXiv: \hc@arxiv}%
+    \fi
+    \ifx\hc@doi\@empty\else
+      \ifx\hc@effective@pdfsubject\@empty\else\appto\hc@effective@pdfsubject{ | }\fi
+      \appto\hc@effective@pdfsubject{DOI: \hc@doi}%
+    \fi
+    \ifx\hc@license\@empty\else
+      \ifx\hc@effective@pdfsubject\@empty\else\appto\hc@effective@pdfsubject{ | }\fi
+      \appto\hc@effective@pdfsubject{License: \hc@license}%
+    \fi
+  \else
+    \gdef\hc@effective@pdfsubject{\hc@subject}%
+  \fi
+}
+
+\newif\ifhc@twocol \hc@twocolfalse
+\newif\ifhc@before@begindoc \hc@before@begindoctrue
+\AtBeginDocument{\hc@before@begindocfalse}
+
+\newcommand{\hc@hypersetup@ifnonempty}[2]{%
+  \ifx#2\@empty\else\hypersetup{#1={#2}}\fi
+}
+
+\newcommand{\hc@sync@pdfmetadata}{%
+  \hc@resolve@running
+  \hypersetup{%
+    pdftitle={\hc@effective@pdftitle},
+    pdfauthor={\hc@effective@pdfauthor},
+    pdfsubject={\hc@effective@pdfsubject},
+    pdfkeywords={\hc@effective@pdfkeywords},
+    pdfcreator={\hc@creator}%
+  }%
+  %% Set pdflang only before \Hy@DisableOption{pdflang} fires at \AtBeginDocument;
+  %% leave pdfmetalang empty so hyperxmp copies clean ASCII \@pdflang.
+  \ifhc@before@begindoc
+    \hypersetup{pdflang={\hc@effective@pdflang}}%
+  \fi
+  \@ifpackageloaded{hyperxmp}{%
+    %% Prevent acmart/hyperxmp from defaulting independent reports to ACM / book
+    \gdef\hyxmp@acm@publisher{}%
+    \hc@hypersetup@ifnonempty{pdfpubtype}{\hc@pubtype}%
+    \hc@hypersetup@ifnonempty{pdfsubtitle}{\hc@effective@pdfsubtitle}%
+    \hc@hypersetup@ifnonempty{pdfpublisher}{\hc@effective@pdfpublisher}%
+    \hc@hypersetup@ifnonempty{pdfpublication}{\hc@venue}%
+    \hc@hypersetup@ifnonempty{pdfcopyright}{\hc@license}%
+    \hc@hypersetup@ifnonempty{pdflicenseurl}{\hc@licenseurl}%
+    \hc@hypersetup@ifnonempty{pdfdoi}{\hc@doi}%
+    \hc@hypersetup@ifnonempty{pdfurl}{\hc@url}%
+    \hc@hypersetup@ifnonempty{pdfcontactemail}{\hc@contactemail}%
+  }{}%
+}
+
+\AddToHook{begindocument/before}{%
+  \ifhc@cjk\ifPDFTeX\else
+    \hc@sync@pdfmetadata
+  \fi\else
+    \hc@sync@pdfmetadata
+  \fi
+}
+
+\renewcommand{\maketitle}{%
+  \ifhc@acmart
+    \@ACM@maketitle@typesettrue
+  \fi
+  \hc@resolve@running
+  \ifhc@cjk\ifPDFTeX\else
+    \hc@sync@pdfmetadata
+  \fi\else
+    \hc@sync@pdfmetadata
+  \fi
+  \global\setbox\hc@titlebox=\vbox{%
+    \hsize=\textwidth
+    \ifhc@acmart
+      \let\@vspace\@vspace@orig
+      \let\@vspacer\@vspacer@orig
+      \ifnum\ACM@format@nr=0\relax
+        \vspace*{-16pt}%
+      \else\ifnum\ACM@format@nr=5\relax
+        \vspace*{-16pt}%
+      \else
+        \vspace*{-\dimexpr\headheight+\headsep-4pt\relax}%
+      \fi\fi
+    \fi
+    \hc@buildheadercard
+    \vskip 9pt
+  }%
+  \hc@twocolfalse
+  \if@twocolumn\hc@twocoltrue\fi
+  \ifhc@acmart
+    \ifcase\ACM@format@nr
+    \or\or\or \hc@twocoltrue \or \hc@twocoltrue \or \hc@twocoltrue
+    \or \hc@twocoltrue \or \hc@twocoltrue \or \or \hc@twocoltrue \or
+    \fi
+  \fi
+  \ifhc@twocol
+    \twocolumn[\noindent\box\hc@titlebox]%
+  \else
+    \noindent\box\hc@titlebox\par
+  \fi
+  \thispagestyle{firstpagestyle}%
+  \global\@topnum\z@
+  \@afterindentfalse
+  \@afterheading
+}
+
+%% -----------------------------------------------------------------------------
+%% 12. Section Headings (100% acmart-Safe — Zero Redefinition of \section!)
+%% -----------------------------------------------------------------------------
+\DeclareRobustCommand{\hc@secnumbadge}[1]{%
+  \ifhc@theme@claude
+    {\rmfamily\bfseries\fontsize{11.8}{14.6}\selectfont\color{hcPrimary}#1}\hspace{0.52em}%
+  \else\ifhc@theme@apple
+    {\sffamily\bfseries\fontsize{11.5}{14.2}\selectfont\color{hcMuted}#1}\hspace{0.48em}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcSecNumBg,
+      colframe=hcSecNumBorder,
+      boxrule=0.45pt,
+      arc=3pt,
+      boxsep=0pt,
+      left=4pt, right=4pt, top=1.5pt, bottom=1.5pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{8.8}{10}\selectfont\color{hcSecNumInk}#1}%
+    \hspace{0.48em}%
+  \fi\fi
+}
+
+\DeclareRobustCommand{\hc@subsecnum}[1]{%
+  {\sffamily\bfseries\color{hcSubsecNumInk}#1}\hspace{0.48em}%
+}
+
+\DeclareRobustCommand{\hc@subsubsecnum}[1]{%
+  {\sffamily\bfseries\color{hcSubsubsecNumInk}#1}\hspace{0.42em}%
+}
+
+\DeclareRobustCommand{\hc@formatseccnt}[2]{%
+  \IfStrEq{#1}{section}{%
+    \hc@secnumbadge{#2}%
+  }{%
+    \IfStrEq{#1}{subsection}{%
+      \hc@subsecnum{#2}%
+    }{%
+      \hc@subsubsecnum{#2}%
+    }%
+  }%
+}
+
+\def\@seccntformat#1{\hc@formatseccnt{#1}{\csname the#1\endcsname}}
+
+\ifhc@acmart
+  \def\@secfont{\hc@sec@font\color{hcSectionInk}\section@raggedright}
+  \def\@subsecfont{\sffamily\bfseries\fontsize{9.6}{12.4}\selectfont\color{hcInk}\section@raggedright}
+  \def\@subsubsecfont{\sffamily\bfseries\fontsize{8.9}{11.4}\selectfont\color{hcSubsubsecNumInk}}
+  \def\@parfont{\sffamily\bfseries\fontsize{8.9}{11.4}\selectfont\color{hcInk}}
+\else
+  \RequirePackage{titlesec}
+  \titleformat{\section}{\hc@sec@font\color{hcSectionInk}}{\hc@secnumbadge{\thesection}}{0pt}{}
+  \titleformat{\subsection}{\sffamily\bfseries\fontsize{9.6}{12.4}\selectfont\color{hcInk}}{\hc@subsecnum{\thesubsection}}{0pt}{}
+  \titleformat{\subsubsection}[runin]{\sffamily\bfseries\fontsize{8.9}{11.4}\selectfont\color{hcSubsubsecNumInk}}{\hc@subsubsecnum{\thesubsubsection}}{0pt}{}[.]
+  \titleformat{\paragraph}[runin]{\sffamily\bfseries\fontsize{8.9}{11.4}\selectfont\color{hcInk}}{}{0pt}{}[.]
+  \titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+  \titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+\fi
+
+%% -----------------------------------------------------------------------------
+%% 13. Running Headers & Footers (with 10pt Monochrome Mini Logo on Pages 2+)
+%% -----------------------------------------------------------------------------
+\DeclareRobustCommand{\hc@pagepill}{%
+  \ifhc@theme@claude
+    {\rmfamily\fontsize{8.2}{9.4}\selectfont\color{hcMuted}\thepage}%
+  \else\ifhc@theme@apple
+    {\sffamily\fontsize{8.0}{9.2}\selectfont\color{hcMuted}\thepage}%
+  \else
+    \tcbox[
+      on line, enhanced,
+      colback=hcPagePillBg,
+      colframe=hcPagePillBorder,
+      boxrule=0.45pt,
+      arc=4pt,
+      boxsep=0pt,
+      left=6pt, right=6pt, top=1.8pt, bottom=1.8pt,
+      nobeforeafter, tcbox raise base
+    ]{\sffamily\bfseries\fontsize{7.8}{9}\selectfont\color{hcPagePillInk}\thepage}%
+  \fi\fi
+}
+
+\newcommand{\hc@pastelheadrule}{%
+  \vskip 2pt
+  \noindent\begin{tikzpicture}
+    \ifhc@layout@healthcard
+      \shade[shading=hcRuleGrad] (0,0) rectangle (\headwidth, 0.75pt);
+    \else
+      \shade[shading=hcRuleGrad] (0,0) rectangle (\headwidth, 0.45pt);
+    \fi
+  \end{tikzpicture}%
+  \vskip -4pt
+}
+
+\AtBeginDocument{%
+  \ifdim\headheight<20pt\relax
+    \addtolength{\topmargin}{\dimexpr\headheight-20pt\relax}%
+    \setlength{\headheight}{20pt}%
+  \fi
+  %% Apply localized float & bibliography names cleanly (after acmart init)
+  \renewcommand{\figurename}{\hc@lbl@figure}%
+  \renewcommand{\tablename}{\hc@lbl@table}%
+  \renewcommand{\refname}{\hc@lbl@references}%
+  \fancypagestyle{firstpagestyle}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+    \renewcommand{\headrule}{}%
+    \fancyfoot[C]{\hc@pagepill}%
+  }%
+  \fancypagestyle{standardpagestyle}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+    \renewcommand{\headrule}{\hc@pastelheadrule}%
+    \fancyhead[L]{%
+      {\sffamily\fontsize{7.6}{9}\selectfont\color{hcMuted}%
+        \ifhc@showheaderlogo
+          \hc@headerlogo\hspace{0.5em}%
+        \else
+          \hc@headdot@left
+        \fi
+        \hc@effective@title}%
+    }%
+    \fancyhead[R]{%
+      {\sffamily\fontsize{7.6}{9}\selectfont\color{hcMuted}%
+        \hc@effective@authors
+        \hc@headdot@right}%
+    }%
+    \fancyfoot[C]{\hc@pagepill}%
+  }%
+  \pagestyle{standardpagestyle}%
+}
+
+%% -----------------------------------------------------------------------------
+%% 14. Captions & Lists
+%% -----------------------------------------------------------------------------
+\ifhc@lang@zh
+  \captionsetup{%
+    font={small, sf},
+    labelfont={bf, color=hcPrimaryDark},
+    textfont={color=hcMuted},
+    labelsep=space,
+    skip=6pt
+  }
+\else\ifhc@lang@bi
+  \captionsetup{%
+    font={small, sf},
+    labelfont={bf, color=hcPrimaryDark},
+    textfont={color=hcMuted},
+    labelsep=colon,
+    skip=6pt
+  }
+\else
+  \captionsetup{%
+    font={small, sf},
+    labelfont={bf, color=hcPrimaryDark},
+    textfont={color=hcMuted},
+    labelsep=period,
+    skip=6pt
+  }
+\fi\fi
+
+\setlist[itemize]{%
+  leftmargin=1.35em,
+  itemsep=2pt,
+  topsep=3.5pt,
+  parsep=0pt,
+  label={\raisebox{0.12ex}{\tikz\fill[hcPrimary] (0,0) circle (1.75pt);}}
+}
+\setlist[enumerate]{%
+  leftmargin=1.55em,
+  itemsep=2pt,
+  topsep=3.5pt,
+  parsep=0pt,
+  label={\sffamily\bfseries\color{hcPrimaryDeep}\arabic*.}
+}
+
+%% -----------------------------------------------------------------------------
+%% 15. Academic Component Cards (Dispatched Cleanly Across Visual Paradigms)
+%% -----------------------------------------------------------------------------
+\newcommand{\hc@card@leadingicon}[2]{%
+  \ifhc@theme@claude
+    \tikz[baseline=-0.2ex]{\fill[#1] (0,0) circle (1.7pt);}\hspace{0.45em}%
+  \else
+    \textcolor{#1}{\faIcon{#2}}\hspace{0.45em}%
+  \fi
+}
+
+%% 15.1 Primary Takeaway / Summary Card
+\newtcolorbox{hccard}[1][\hc@lbl@card]{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@hccard@skin,
+  detach title,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.4}{10.4}\selectfont,
+  title={\hc@card@leadingicon{hcPrimaryDeep}{info-circle}#1},
+  before upper={\tcbtitle\par\nopagebreak\vskip 3pt\nopagebreak},
+  fontupper=\fontsize{8.4}{11.4}\selectfont\color{hcInk},
+  before skip=6.5pt,
+  after skip=6.5pt
+}
+
+%% 15.2 Accent Finding / Clinical / Ablation Card
+\newtcolorbox{hcpinkcard}[1][\hc@lbl@pinkcard]{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@hcpinkcard@skin,
+  detach title,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.4}{10.4}\selectfont,
+  title={\hc@card@leadingicon{hcAccentDeep}{star}#1},
+  before upper={\tcbtitle\par\nopagebreak\vskip 3pt\nopagebreak},
+  fontupper=\fontsize{8.4}{11.4}\selectfont\color{hcInk},
+  before skip=6.5pt,
+  after skip=6.5pt
+}
+
+%% 15.3 Neutral Slate-Gray / Sage-Stone Note Card (hardware specs, engineering notes)
+\newtcolorbox{hcnote}[1][\hc@lbl@note]{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@hcnote@skin,
+  detach title,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.4}{10.4}\selectfont,
+  title={\hc@card@leadingicon{hcNoteDeep}{clipboard-list}#1},
+  before upper={\tcbtitle\par\nopagebreak\vskip 3pt\nopagebreak},
+  fontupper=\fontsize{8.4}{11.4}\selectfont\color{hcInk},
+  before skip=6.5pt,
+  after skip=6.5pt
+}
+
+%% 15.4 Warm Amber Caveat / Limitation Card (engineering pitfalls, caveats)
+\newtcolorbox{hccaveat}[1][\hc@lbl@caveat]{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@hccaveat@skin,
+  detach title,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.4}{10.4}\selectfont,
+  title={\hc@card@leadingicon{hcCaveatDeep}{exclamation-triangle}#1},
+  before upper={\tcbtitle\par\nopagebreak\vskip 3pt\nopagebreak},
+  fontupper=\fontsize{8.4}{11.4}\selectfont\color{hcInk},
+  before skip=6.5pt,
+  after skip=6.5pt
+}
+
+%% 15.5 Formal Academic Cards (Theorem / Proposition / Definition)
+\newtcbtheorem[auto counter]{hctheorem}{\hc@lbl@theorem}{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@thm@skin,
+  left=8.5pt, right=8.5pt, top=5.5pt, bottom=6pt,
+  toptitle=3.5pt, bottomtitle=3.5pt,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.5}{10.4}\selectfont,
+  fontupper=\fontsize{8.6}{11.6}\selectfont\itshape\color{hcInk},
+  separator sign none,
+  description delimiters parenthesis,
+  terminator sign={\hc@lbl@thmterm},
+  before skip=6.5pt,
+  after skip=6.5pt
+}{thm}
+
+\newtcbtheorem[auto counter]{hcdefinition}{\hc@lbl@definition}{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@def@skin,
+  left=8.5pt, right=8.5pt, top=5.5pt, bottom=6pt,
+  toptitle=3.5pt, bottomtitle=3.5pt,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.5}{10.4}\selectfont,
+  fontupper=\fontsize{8.6}{11.6}\selectfont\color{hcInk},
+  separator sign none,
+  description delimiters parenthesis,
+  terminator sign={\hc@lbl@thmterm},
+  before skip=6.5pt,
+  after skip=6.5pt
+}{def}
+
+\newtcbtheorem[auto counter]{hcproposition}{\hc@lbl@proposition}{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@prop@skin,
+  left=8.5pt, right=8.5pt, top=5.5pt, bottom=6pt,
+  toptitle=3.5pt, bottomtitle=3.5pt,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{8.5}{10.4}\selectfont,
+  fontupper=\fontsize{8.6}{11.6}\selectfont\itshape\color{hcInk},
+  separator sign none,
+  description delimiters parenthesis,
+  terminator sign={\hc@lbl@thmterm},
+  before skip=6.5pt,
+  after skip=6.5pt
+}{prop}
+
+%% 15.6 Health-Card Bento Metric Tiles (Strictly Relative Width via tabularx)
+\newcount\hc@metricidx
+\def\hc@metric@cols{4}
+\newenvironment{hcmetricgrid}[1][4]{%
+  \gdef\hc@metric@cols{#1}%
+  \global\hc@metricidx=0\relax
+  \par\noindent
+  \begingroup
+  \setlength{\tabcolsep}{3.5pt}%
+  \tabularx{\linewidth}{@{}*{#1}{>{\centering\arraybackslash}X}@{}}%
+}{%
+  \endtabularx
+  \endgroup
+  \par
+}
+
+\newcommand{\hc@resolveicon}[1]{%
+  \IfStrEqCase{#1}{%
+    {heart}{\faIcon{heartbeat}}%
+    {shield}{\faIcon{shield-alt}}%
+    {bolt}{\faIcon{bolt}}%
+    {check}{\faIcon{check-circle}}%
+    {chart}{\faIcon{chart-line}}%
+    {clock}{\faIcon{clock}}%
+    {cpu}{\faIcon{microchip}}%
+    {database}{\faIcon{database}}%
+    {star}{\faIcon{star}}%
+    {globe}{\faIcon{globe}}%
+    {memory}{\faIcon{memory}}%
+    {tachometer}{\faIcon{tachometer-alt}}%
+  }[#1]%
+}
+
+\newcommand{\hcmetriccard}[5]{%
+  \global\advance\hc@metricidx by 1\relax
+  \ifnum\hc@metricidx>\hc@metric@cols\relax
+    \global\hc@metricidx=1\relax
+  \fi
+  \IfStrEq{#1}{pink}{%
+    \def\hc@mc@border{hcAccentBorder}%
+    \def\hc@mc@soft{hcAccentSoft}%
+    \def\hc@mc@bg{hcAccentBg}%
+    \def\hc@mc@deep{hcAccentDeep}%
+    \def\hc@mc@dark{hcAccentDark}%
+    \def\hc@mc@bar{hcAccent}%
+  }{%
+    \IfStrEq{#1}{accent}{%
+      \def\hc@mc@border{hcAccentBorder}%
+      \def\hc@mc@soft{hcAccentSoft}%
+      \def\hc@mc@bg{hcAccentBg}%
+      \def\hc@mc@deep{hcAccentDeep}%
+      \def\hc@mc@dark{hcAccentDark}%
+      \def\hc@mc@bar{hcAccent}%
+    }{%
+      \def\hc@mc@border{hcPrimaryBorder}%
+      \def\hc@mc@soft{hcPrimarySoft}%
+      \def\hc@mc@bg{hcPrimaryBg}%
+      \def\hc@mc@deep{hcPrimaryDeep}%
+      \def\hc@mc@dark{hcPrimaryDark}%
+      \def\hc@mc@bar{hcPrimary}%
+    }%
+  }%
+  \ifhc@theme@claude
+    \ifnum\hc@metricidx=1\relax
+      \begin{tcolorbox}[
+        enhanced,
+        width=\linewidth,
+        colback=hcInk,
+        colframe=hcInk,
+        boxrule=0.45pt,
+        arc=8pt,
+        outer arc=8pt,
+        left=8.5pt, right=7.5pt, top=8pt, bottom=7.5pt,
+        boxsep=0pt,
+        before skip=0pt, after skip=0pt
+      ]
+        \raggedright
+        {\ifhc@cjk\sffamily\else\ttfamily\fi\fontsize{6.6}{8.2}\selectfont\bfseries\color{hcPrimary}\hc@maybecaps{#3}\par}%
+        \vskip 3.8pt
+        {\rmfamily\bfseries\fontsize{15}{16.5}\selectfont\color{hcCanvas}#4\par}%
+        \vskip 2.5pt
+        {\sffamily\fontsize{6.8}{8.0}\selectfont\color{hcCanvas!78!hcMuted}#5}%
+      \end{tcolorbox}%
+    \else
+      \begin{tcolorbox}[
+        enhanced,
+        width=\linewidth,
+        colback=hcCardBg,
+        colframe=hcLine,
+        boxrule=0.45pt,
+        arc=8pt,
+        outer arc=8pt,
+        left=8.5pt, right=7.5pt, top=8pt, bottom=7.5pt,
+        boxsep=0pt,
+        before skip=0pt, after skip=0pt
+      ]
+        \raggedright
+        {\ifhc@cjk\sffamily\else\ttfamily\fi\fontsize{6.6}{8.2}\selectfont\bfseries\color{hcMuted}\hc@maybecaps{#3}\par}%
+        \vskip 3.8pt
+        {\rmfamily\bfseries\fontsize{15}{16.5}\selectfont\color{hcInk}#4\par}%
+        \vskip 2.5pt
+        {\sffamily\fontsize{6.8}{8.0}\selectfont\color{\hc@mc@deep}#5}%
+      \end{tcolorbox}%
+    \fi
+  \else\ifhc@theme@apple
+    \begin{tcolorbox}[
+      enhanced,
+      width=\linewidth,
+      colback=hcCanvas,
+      frame hidden,
+      boxrule=0pt,
+      arc=10pt,
+      outer arc=10pt,
+      left=9pt, right=8pt, top=8pt, bottom=7.5pt,
+      boxsep=0pt,
+      before skip=0pt, after skip=0pt
+    ]
+      \raggedright
+      {\sffamily\fontsize{6.8}{8.4}\selectfont\bfseries\color{hcMuted}%
+        {\color{\hc@mc@deep}\hc@resolveicon{#2}}\hspace{0.38em}\hc@maybecaps{#3}\par}%
+      \vskip 4pt
+      {\sffamily\bfseries\fontsize{14.5}{16}\selectfont\color{hcInk}#4\par}%
+      \vskip 3.5pt
+      \tcbox[
+        on line, enhanced,
+        colback=hcSurface, frame hidden,
+        boxrule=0pt, arc=4pt,
+        boxsep=0pt, left=4.5pt, right=4.5pt, top=1.6pt, bottom=1.6pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\fontsize{6.7}{7.8}\selectfont\color{\hc@mc@deep}#5}%
+    \end{tcolorbox}%
+  \else
+    \begin{tcolorbox}[
+      enhanced,
+      width=\linewidth,
+      colback=hcSurface,
+      colframe=\hc@mc@border,
+      boxrule=0.65pt,
+      arc=7pt,
+      outer arc=7pt,
+      left=8pt, right=8pt, top=8pt, bottom=7pt,
+      boxsep=0pt,
+      before skip=0pt, after skip=0pt,
+      overlay={%
+        \begin{scope}
+          \clip[rounded corners=7pt] (frame.south west) rectangle (frame.north east);
+          \fill[\hc@mc@bar] ([yshift=-2.3pt]frame.north west) rectangle (frame.north east);
+        \end{scope}
+      }
+    ]
+      \raggedright
+      {\sffamily\fontsize{6.6}{8.2}\selectfont\bfseries\color{hcMuted}%
+        \tcbox[
+          on line, enhanced,
+          colback=\hc@mc@soft, colframe=\hc@mc@soft,
+          boxrule=0pt, arc=3.5pt,
+          boxsep=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt,
+          nobeforeafter, tcbox raise base
+        ]{\color{\hc@mc@deep}\hc@resolveicon{#2}}\hspace{0.35em}\hc@maybecaps{#3}\par}%
+      \vskip 4.5pt
+      {\sffamily\bfseries\fontsize{14}{15.5}\selectfont\color{\hc@mc@dark}#4\par}%
+      \vskip 3.5pt
+      \tcbox[
+        on line, enhanced,
+        colback=\hc@mc@bg, colframe=\hc@mc@border!75!hcSurface,
+        boxrule=0.35pt, arc=3pt,
+        boxsep=0pt, left=4pt, right=4pt, top=1.4pt, bottom=1.4pt,
+        nobeforeafter, tcbox raise base
+      ]{\sffamily\fontsize{6.7}{7.8}\selectfont\color{\hc@mc@deep}#5}%
+    \end{tcolorbox}%
+  \fi\fi
+}
+
+%% 15.7 Tables (booktabs + colortbl, adapted per paradigm)
+\newenvironment{hctable}{%
+  \begingroup
+  \sffamily\footnotesize
+  \setlength{\aboverulesep}{0pt}%
+  \setlength{\belowrulesep}{0pt}%
+  \setlength{\extrarowheight}{2.2pt}%
+  \renewcommand{\arraystretch}{1.22}%
+  \arrayrulecolor{hcTableRule}%
+}{%
+  \arrayrulecolor{hcInk}%
+  \endgroup
+}
+\newcommand{\hctoprule}{\arrayrulecolor{hcTableHeavyRule}\toprule[\hc@table@heavyw]\arrayrulecolor{hcTableRule}}
+\newcommand{\hcmidrule}{\arrayrulecolor{hcTableRule}\midrule[\hc@table@midw]}
+\newcommand{\hcbottomrule}{\arrayrulecolor{hcTableHeavyRule}\bottomrule[\hc@table@heavyw]\arrayrulecolor{hcInk}}
+\newcommand{\hctablehead}{\rowcolor{hcTableHeadBg}}
+\newcommand{\hcbestrow}{\ifhc@theme@claude\rowcolor{hcPrimaryBg}\else\ifhc@theme@apple\rowcolor{hcPrimaryBg}\else\rowcolor{hcAccentBg}\fi\fi}
+\newcommand{\hcaltrow}{\ifhc@theme@claude\rowcolor{hcCanvas}\else\rowcolor{hcStripe}\fi}
+\newcommand{\hcth}[1]{\textbf{\color{hcTableHeadInk}#1}}
+
+\newtcolorbox{hcframecard}[1][]{%
+  enhanced,
+  width=\linewidth,
+  hc@framecard@skin,
+  boxsep=0pt,
+  #1
+}
+
+%% 15.8 Pure LaTeX Code Card with Key-Line Highlighting (ZERO -shell-escape)
+\def\hc@code@hlprimary{}
+\def\hc@code@hlaccent{}
+
+\lst@Key{hlprimary}{}{%
+  \gdef\hc@code@hlprimary{}%
+  \forcsvlist{\listgadd\hc@code@hlprimary}{#1}%
+}
+\lst@Key{hlaccent}{}{%
+  \gdef\hc@code@hlaccent{}%
+  \forcsvlist{\listgadd\hc@code@hlaccent}{#1}%
+}
+\lst@Key{hlblue}{}{%
+  \gdef\hc@code@hlprimary{}%
+  \forcsvlist{\listgadd\hc@code@hlprimary}{#1}%
+}
+\lst@Key{hlpink}{}{%
+  \gdef\hc@code@hlaccent{}%
+  \forcsvlist{\listgadd\hc@code@hlaccent}{#1}%
+}
+
+\lst@AddToHook{PreSet}{%
+  \gdef\hc@code@hlprimary{}%
+  \gdef\hc@code@hlaccent{}%
+}
+
+\newcommand{\hc@code@drawlinehl}[2]{%
+  \rlap{%
+    \hspace*{-3.5pt}%
+    {\color{#1}\vrule width \dimexpr\linewidth+5.5pt\relax height 0.78\baselineskip depth 0.22\baselineskip}%
+    \hspace*{-\dimexpr\linewidth+5.5pt\relax}%
+    {\color{#2}\vrule width 1.8pt height 0.78\baselineskip depth 0.22\baselineskip}%
+  }%
+}
+
+\lst@AddToHook{EveryPar}{%
+  \xifinlist{\the\c@lstnumber}{\hc@code@hlprimary}{%
+    \hc@code@drawlinehl{hcCodeHlOneBg}{hcCodeHlOneBar}%
+  }{%
+    \xifinlist{\the\c@lstnumber}{\hc@code@hlaccent}{%
+      \hc@code@drawlinehl{hcCodeHlTwoBg}{hcCodeHlTwoBar}%
+    }{}%
+  }%
+  \color{hcCodeText}%
+}
+
+\lstdefinestyle{hcCodeStyle}{%
+  basicstyle=\ttfamily\fontsize{7.0}{9.6}\selectfont\color{hcCodeText},
+  keywordstyle=\bfseries\color{hcCodeKw},
+  keywordstyle=[2]\color{hcCodeKwTwo},
+  stringstyle=\color{hcCodeStr},
+  commentstyle=\color{hcCodeCom},
+  numberstyle=\sffamily\fontsize{6.6}{8}\selectfont\color{hcCodeNum},
+  numbers=left,
+  numbersep=7pt,
+  stepnumber=1,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=2,
+  keepspaces=true,
+  columns=flexible,
+  extendedchars=false,
+  aboveskip=0pt,
+  belowskip=0pt
+}
+
+\newtcblisting[auto counter]{hccode}[3][Code]{%
+  enhanced,
+  breakable,
+  lines before break=5,
+  width=\linewidth,
+  hc@code@skin,
+  left=17pt, right=5.5pt, top=4.5pt, bottom=4.5pt,
+  toptitle=3.2pt, bottomtitle=3.2pt,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{7.8}{9.4}\selectfont,
+  title={\hc@code@dots\hc@lbl@listing~\thetcbcounter: #1},
+  listing only,
+  listing options={style=hcCodeStyle, #2},
+  before skip=6.5pt,
+  after skip=6.5pt,
+  #3
+}
+
+%% 15.9 Matched Health-Card Algorithm Card (algpseudocode + tcolorbox)
+\algrenewcommand\algorithmicrequire{\textbf{\sffamily\color{hcPrimaryDark}\hc@lbl@alginput}}
+\algrenewcommand\algorithmicensure{\textbf{\sffamily\color{hcPrimaryDark}\hc@lbl@algoutput}}
+\algrenewcommand\algorithmicfor{\textbf{\sffamily\color{hcPrimaryDark}for}}
+\algrenewcommand\algorithmicforall{\textbf{\sffamily\color{hcPrimaryDark}for all}}
+\algrenewcommand\algorithmicdo{\textbf{\sffamily\color{hcPrimaryDark}do}}
+\algrenewcommand\algorithmicend{\textbf{\sffamily\color{hcPrimaryDark}end}}
+\algrenewcommand\algorithmicif{\textbf{\sffamily\color{hcPrimaryDark}if}}
+\algrenewcommand\algorithmicthen{\textbf{\sffamily\color{hcPrimaryDark}then}}
+\algrenewcommand\algorithmicelse{\textbf{\sffamily\color{hcPrimaryDark}else}}
+\algrenewcommand\algorithmicwhile{\textbf{\sffamily\color{hcPrimaryDark}while}}
+\algrenewcommand\algorithmicrepeat{\textbf{\sffamily\color{hcPrimaryDark}repeat}}
+\algrenewcommand\algorithmicuntil{\textbf{\sffamily\color{hcPrimaryDark}until}}
+\algrenewcommand\algorithmicreturn{\textbf{\sffamily\color{hcAccentDark}return}}
+\algrenewcommand\algorithmicfunction{\textbf{\sffamily\color{hcPrimaryDark}function}}
+\algrenewcommand\algorithmicprocedure{\textbf{\sffamily\color{hcPrimaryDark}procedure}}
+\algrenewcommand\alglinenumber[1]{{\sffamily\fontsize{6.6}{8}\selectfont\color{hcAlgNum}#1\hspace{0.2em}}}
+\algrenewcommand\algorithmiccomment[1]{\hfill\mbox{\sffamily\fontsize{6.9}{8.6}\selectfont\color{hcMuted}$\triangleright$ #1}}
+
+\newcounter{hcalg}
+\renewcommand{\thehcalg}{\arabic{hcalg}}
+
+\newtcolorbox[use counter=hcalg]{hcalgorithm}[2][\hc@lbl@algorithm]{%
+  enhanced,
+  breakable,
+  lines before break=6,
+  width=\linewidth,
+  hc@alg@skin,
+  boxsep=0pt,
+  left=8.5pt, right=8pt, top=5pt, bottom=5.5pt,
+  toptitle=4.2pt, bottomtitle=4.2pt,
+  fonttitle=\raggedright\sffamily\bfseries\fontsize{7.9}{9.5}\selectfont,
+  title={\hc@alg@dots\hc@lbl@algorithm~\thetcbcounter: #1},
+  fontupper=\fontsize{8.0}{10.8}\selectfont\color{hcInk},
+  before upper={\begin{algorithmic}[1]},
+  after upper={\end{algorithmic}},
+  before skip=6.5pt,
+  after skip=6.5pt,
+  #2
+}
+
+%% Suppress acmart's noisy \vspace warning inside breakable tcolorbox cards
+\ifhc@acmart
+  \AtBeginEnvironment{hccard}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hcpinkcard}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hcnote}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hccaveat}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hctheorem}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hcdefinition}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hcproposition}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hccode}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+  \AtBeginEnvironment{hcalgorithm}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+\fi
+
+%% 15.10 Native PGFPlots Theme (Relative Widths, Theme-Aware Palette)
+\pgfplotscreateplotcyclelist{hcPlotCycle}{%
+  {hcPrimaryDeep, line width=1.45pt, mark=*, mark size=2.1pt, mark options={fill=hcSurface, draw=hcPrimaryDeep, line width=1pt}},%
+  {hcAccentDeep, line width=1.45pt, mark=square*, mark size=2.0pt, mark options={fill=hcSurface, draw=hcAccentDeep, line width=1pt}},%
+  {\hc@plotthree@border, line width=1.35pt, dashed, mark=triangle*, mark size=2.3pt, mark options={fill=\hc@plotthree@fill, draw=\hc@plotthree@border, line width=0.8pt}},%
+  {hcAccent, line width=1.35pt, densely dotted, mark=diamond*, mark size=2.3pt, mark options={fill=hcAccentSoft, draw=hcAccentDeep, line width=0.8pt}}%
+}
+
+\pgfplotsset{
+  hcaxis/.style={
+    width=0.98\linewidth,
+    height=0.68\linewidth,
+    cycle list name=hcPlotCycle,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={hcMuted!70!hcSurface, line width=0.6pt},
+    tick style={hcMuted!70!hcSurface, line width=0.5pt},
+    tick label style={font=\sffamily\fontsize{7.2}{8.6}\selectfont, color=hcMuted},
+    label style={font=\sffamily\bfseries\fontsize{8.0}{9.4}\selectfont, color=hcPrimaryDark},
+    title style={font=\sffamily\bfseries\fontsize{8.6}{10.2}\selectfont, color=hcPrimaryDark},
+    grid=major,
+    major grid style={hcLine, dashed, line width=0.45pt},
+    legend style={
+      font=\sffamily\fontsize{6.8}{8.2}\selectfont,
+      text=hcInk,
+      fill=hcSurface,
+      fill opacity=0.94,
+      draw=hcLine,
+      rounded corners=3.5pt,
+      inner sep=2.8pt,
+      cells={anchor=west}
+    }
+  },
+  hcbaraxis/.style={
+    hcaxis,
+    ybar,
+    bar width=0.055\linewidth,
+    enlarge x limits=0.22,
+    ymajorgrids=true,
+    xmajorgrids=false,
+    nodes near coords style={font=\sffamily\bfseries\fontsize{7}{8}\selectfont, color=hcPrimaryDark}
+  }
+}
+
+%% 15.11 Optional Automatic Author ORCID Directory Card (\makeorcidlist)
+\newcommand{\hc@orcidrow}[2]{%
+  \leavevmode{\sffamily\bfseries\footnotesize\color{hcInk}#1} & \hcorcidfull{#2} \\
+}
+
+\newcommand{\makeorcidlist}{%
+  \ifnum\hc@orcidcount>0\relax
+    \begin{tcolorbox}[
+      enhanced,
+      width=\linewidth,
+      hc@orcid@skin,
+      before skip=6pt, after skip=6pt
+    ]
+      {\sffamily\bfseries\fontsize{8.2}{9.8}\selectfont\color{hcPrimaryDark}%
+        \raisebox{-0.06ex}{\orcidlogo}\hspace{0.45em}\hc@lbl@orcidlist\par}%
+      \vskip 3.5pt
+      \begingroup
+      \setlength{\tabcolsep}{3pt}%
+      \renewcommand{\arraystretch}{1.22}%
+      \noindent\begin{tabularx}{\linewidth}{@{}Xr@{}}
+        \hc@authors@orcidlist
+      \end{tabularx}%
+      \endgroup
+    \end{tcolorbox}%
+  \fi
+}
+
+%% 15.12 Hardware & Reproducibility Spec Card (hcenvcard + \hcenvrow)
+\newcommand{\hcenvrow}[2]{%
+  \leavevmode{\sffamily\bfseries\fontsize{7.4}{9.6}\selectfont\color{hcEnvMuted}#1} &
+  \leavevmode{\sffamily\fontsize{7.6}{9.8}\selectfont\color{hcEnvInk}#2} \\
+}
+
+\NewEnviron{hcenvcard}[1][\hc@lbl@envcard]{%
+  \begin{tcolorbox}[
+    enhanced,
+    width=\linewidth,
+    hc@envcard@skin,
+    boxsep=0pt,
+    left=8.5pt, right=8.5pt, top=5.5pt, bottom=5.5pt,
+    toptitle=4.5pt, bottomtitle=4.5pt,
+    fonttitle=\raggedright\sffamily\bfseries\fontsize{8.0}{9.6}\selectfont,
+    title={\hc@card@leadingicon{hcEnvIcon}{microchip}#1},
+    before skip=5.5pt, after skip=6pt
+  ]%
+  \begingroup
+  \setlength{\tabcolsep}{3pt}%
+  \renewcommand{\arraystretch}{1.18}%
+  \noindent\begin{tabularx}{\linewidth}[t]{@{}l >{\raggedleft\arraybackslash}X@{}}%
+    \BODY
+  \end{tabularx}%
+  \endgroup
+  \end{tcolorbox}%
+}
+
+%% Semantic helper to keep a heading with its following card/block or balance columns
+\newcommand{\hcneedspace}[1][5\baselineskip]{\Needspace{#1}}
+\newcommand{\hcbalance}{\if@twocolumn\balance\fi}
+
+%% -----------------------------------------------------------------------------
+%% 16. Subtle Bibliography Typography Polish
+%% -----------------------------------------------------------------------------
+\AtBeginDocument{%
+  \ifhc@acmart
+    \renewcommand{\bibfont}{\footnotesize\color{hcInk}}%
+    \@ifundefined{bibsection}{}{%
+      \renewcommand{\bibsection}{%
+        \needspace{7\baselineskip}%
+        \phantomsection\addcontentsline{toc}{section}{\refname}%
+        \section*{\refname}%
+      }%
+    }%
+  \fi
+  \@ifundefined{bibliography}{}{%
+    \pretocmd{\bibliography}{\needspace{7\baselineskip}}{}{}%
+  }%
+}
+
+\endinput
+%% End of file `style/healthcard.sty'.

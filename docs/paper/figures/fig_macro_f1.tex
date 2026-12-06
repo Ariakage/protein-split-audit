@@ -1,0 +1,74 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% figures/fig_macro_f1.tex -- Test Macro-F1 Across Splits (Exact v0.6.0 Data)
+%% Source: results/released/v0.6.0/split_performance_summary.csv
+%% =============================================================================
+\begin{figure}[t]
+  \centering
+  \begin{hcframecard}
+    \begin{tikzpicture}
+      \begin{axis}[
+        hcaxis,
+        width=0.98\linewidth,
+        height=0.72\linewidth,
+        xlabel={\hcbi{划分方案}{Evaluation Split}},
+        ylabel={Test Macro-F1},
+        xmin=0.75, xmax=4.25,
+        ymin=0.05, ymax=0.96,
+        xtick={1,2,3,4},
+        xticklabels={Random, C70, C50, C30},
+        ytick={0.1,0.3,0.5,0.7,0.9},
+        legend columns=2,
+        legend style={
+          at={(0.5,1.03)},
+          anchor=south,
+          /tikz/every even column/.append style={column sep=6pt},
+          font=\sffamily\fontsize{6.3}{7.6}\selectfont,
+          inner sep=2.4pt
+        }
+      ]
+        %% ESM-2 150M (highest C30 point estimate, Apple Link Blue)
+        \addplot[hcPrimaryDeep, line width=1.5pt, mark=*, mark size=2.1pt, mark options={fill=hcPrimaryDeep, draw=hcPrimaryDeep}]
+          coordinates {(1,0.7837) (2,0.8071) (3,0.8439) (4,0.7800)};
+        \addlegendentry{ESM-2 150M}
+
+        %% ESM-2 35M (Action Blue, dashed)
+        \addplot[hcPrimary, line width=1.35pt, dashed, mark=*, mark size=2.1pt, mark options={fill=hcSurface, draw=hcPrimary, line width=0.95pt}]
+          coordinates {(1,0.7973) (2,0.7348) (3,0.8600) (4,0.7131)};
+        \addlegendentry{ESM-2 35M}
+
+        %% Nearest homolog (Space Titanium solid)
+        \addplot[hcAccentDeep, line width=1.3pt, mark=square*, mark size=1.9pt, mark options={fill=hcAccentDeep, draw=hcAccentDeep}]
+          coordinates {(1,0.3691) (2,0.4620) (3,0.5429) (4,0.3067)};
+        \addlegendentry{\hcbi{最近同源}{Nearest hom.}}
+
+        %% 3-mer logistic (Titanium dashed)
+        \addplot[hcAccent, line width=1.2pt, densely dashed, mark=triangle*, mark size=2.2pt, mark options={fill=hcSurface, draw=hcAccent, line width=0.85pt}]
+          coordinates {(1,0.3576) (2,0.4176) (3,0.3892) (4,0.3886)};
+        \addlegendentry{3-mer log.}
+
+        %% AAC logistic (Muted dashdotted)
+        \addplot[hcMuted, line width=1.1pt, dashdotted, mark=diamond*, mark size=2.1pt, mark options={fill=hcSurface, draw=hcMuted, line width=0.8pt}]
+          coordinates {(1,0.2364) (2,0.3427) (3,0.3490) (4,0.2457)};
+        \addlegendentry{AAC log.}
+
+        %% Length logistic (Light muted dotted)
+        \addplot[hcMuted!70!hcLine, line width=1.05pt, dotted, mark=pentagon*, mark size=1.9pt, mark options={fill=hcSurface, draw=hcMuted!80!hcLine}]
+          coordinates {(1,0.1707) (2,0.1424) (3,0.1477) (4,0.1894)};
+        \addlegendentry{\hcbi{长度逻辑回归}{Length log.}}
+
+        %% Majority baseline (Flat hairline)
+        \addplot[hcLine!75!hcInk, line width=0.95pt, densely dotted, mark=x, mark size=2.1pt]
+          coordinates {(1,0.1221) (2,0.1221) (3,0.1221) (4,0.1221)};
+        \addlegendentry{\hcbi{多数类}{Majority}}
+      \end{axis}
+    \end{tikzpicture}
+  \end{hcframecard}
+  \hcbicaption{%
+    七种固定方法在四个划分上的测试集 Macro-F1 点估计（数据严格取自不可变发布物 \texttt{v0.6.0/\allowbreak split\_performance\_summary.csv}，每个划分 66 条测试序列）。%
+  }{%
+    Frozen Test Macro-F1 point estimates across all seven methods and four splits, plotted directly from the immutable release artifact \texttt{v0.6.0/\allowbreak split\_performance\_summary.csv} ($n = 66$ Test proteins per split).%
+  }
+  \Description{Line chart of Test Macro-F1 across Random, C70, C50, and C30 splits for seven methods. ESM-2 150M and ESM-2 35M sit in the 0.71 to 0.86 range, nearest homolog and 3-mer logistic sit between 0.31 and 0.54, AAC logistic sits between 0.24 and 0.35, length logistic between 0.14 and 0.19, and majority flat at 0.122.}
+  \label{fig:macro-f1}
+\end{figure}

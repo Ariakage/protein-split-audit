@@ -1,33 +1,45 @@
 {
   "schema_version": 1,
   "record_type": "manuscript_number_verification",
-  "manuscript": "docs/paper/paper.typ",
+  "manuscript": "docs/paper/main.tex",
   "manuscript_sources_sha256": {
-    "docs/paper/paper.typ": "51922bca1e0ed971451e09db854aea4d1ad59ac1ea5b0661ba41ee0f2bc3be8e",
-    "docs/paper/references.bib": "78ccd0e57defa8a155817fc60c257d2cc07b7e1a0226576f3418df559a68b042",
-    "docs/paper/images/workflow.svg": "2d6afe77558d15b144d19f1196aaad3151e1c8963ae9a74bedc8bfbd9241da3e"
+    "docs/paper/main.tex": "6c648f7d57ee7f7c613aca40f8cea0eababd8618381f94c3d30bbe8fe2879367",
+    "docs/paper/style/healthcard.sty": "d8e104dfbd9aabd546eb3287c9bdae68fd56c3b60f294517dfd82b8e5d14d142",
+    "docs/paper/bib/references.bib": "c1632b623822ef5befb281924edfc64cc532a75c948706c8eed2d603f544eb2c",
+    "docs/paper/sections/00_abstract.tex": "9842d083f1ed8650056b8b54e6de9f33319ef22cbcf5e1e4850f76ca7c9c602d",
+    "docs/paper/sections/00_abstract_zh.tex": "3d9fd03dca4108ec322ca7fbede31d1c958b13300460c626961095d05bbd1cb0",
+    "docs/paper/sections/01_introduction.tex": "491b96d78f94f03173723860dd7c21e64775c47e0578fa86c8bd6eb899d16061",
+    "docs/paper/sections/02_design.tex": "c46b454a2dc1ab230d34a9f12fe35e45505833c6a552ef2d810c5ffd42e7661b",
+    "docs/paper/sections/03_workflow.tex": "81a82ad24e88e44f3b6201c1dad7dd2b4c0fe9cdb43eb68811ee2e172c62a156",
+    "docs/paper/sections/04_results.tex": "695f001232dee3aff9e6380edb5b90ad575ba5c49b5035b8a30d64b6b47298a4",
+    "docs/paper/sections/05_reproducibility.tex": "6d68ebf7b5f9f0dc3faa877d40743ffac706722d1c5ce27f9c6cfb3ec3842bad",
+    "docs/paper/sections/06_discussion_conclusion.tex": "db7cae847f45e7aefaecdb70b64288dcadfdcf7c6e205e238912c1596de9c715",
+    "docs/paper/figures/logos.tex": "d5e862679f8eb10cc1f4e3c35e575675bb7a1a1622c6894eb4ebb577c2291457",
+    "docs/paper/figures/fig_workflow.tex": "6f5390ea4fce071fd8a1c1871ca9d0265f2dbe31b3409b53fbaabdb26e48b93d",
+    "docs/paper/figures/fig_macro_f1.tex": "43c40522b7e0b252bdc627610ac46dbb6570e30fc4cbde1611eff17cab5b0c7f",
+    "docs/paper/figures/fig_gaps.tex": "fbaacd7d295b77c95e1474635686fefbe407c6d6b5e982840ace6abe40e052db"
   },
   "checks": [
     {
-      "claim": "source records downloaded",
+      "claim": "Table 1 source records downloaded",
       "expected": 2632,
       "artifact_value": 2632,
       "match": true
     },
     {
-      "claim": "accepted candidates",
+      "claim": "Table 1 accepted candidates",
       "expected": 1182,
       "artifact_value": 1182,
       "match": true
     },
     {
-      "claim": "frozen cohort row count",
+      "claim": "Table 1 frozen cohort row count",
       "expected": 442,
       "artifact_value": 442,
       "match": true
     },
     {
-      "claim": "selected per class (2.7, 3.1, 1.1, 2.1, 4.1)",
+      "claim": "Table 1 selected per class (2.7, 3.1, 1.1, 2.1, 4.1)",
       "expected": [
         192,
         85,
@@ -45,25 +57,75 @@
       "match": true
     },
     {
-      "claim": "cluster70 strict components",
+      "claim": "Section 4.1 EN prose cohort counts",
+      "expected": [
+        2632,
+        1182,
+        442,
+        192
+      ],
+      "artifact_value": [
+        2632,
+        1182,
+        442,
+        192
+      ],
+      "match": true
+    },
+    {
+      "claim": "Section 4.1 ZH prose cohort counts",
+      "expected": [
+        2632,
+        1182,
+        442,
+        192
+      ],
+      "artifact_value": [
+        2632,
+        1182,
+        442,
+        192
+      ],
+      "match": true
+    },
+    {
+      "claim": "cluster70 strict components (EN)",
       "expected": 437,
       "artifact_value": 437,
       "match": true
     },
     {
-      "claim": "cluster50 strict components",
+      "claim": "cluster70 strict components (ZH)",
+      "expected": 437,
+      "artifact_value": 437,
+      "match": true
+    },
+    {
+      "claim": "cluster50 strict components (EN)",
       "expected": 427,
       "artifact_value": 427,
       "match": true
     },
     {
-      "claim": "cluster30 strict components",
+      "claim": "cluster50 strict components (ZH)",
+      "expected": 427,
+      "artifact_value": 427,
+      "match": true
+    },
+    {
+      "claim": "cluster30 strict components (EN)",
       "expected": 398,
       "artifact_value": 398,
       "match": true
     },
     {
-      "claim": "cluster30 split counts (train/validation/test)",
+      "claim": "cluster30 strict components (ZH)",
+      "expected": 398,
+      "artifact_value": 398,
+      "match": true
+    },
+    {
+      "claim": "Table 1 cluster30 split counts (train/validation/test)",
       "expected": {
         "train": 308,
         "validation": 68,
@@ -77,7 +139,7 @@
       "match": true
     },
     {
-      "claim": "cluster50 split counts (train/validation/test)",
+      "claim": "Table 1 cluster50 split counts (train/validation/test)",
       "expected": {
         "train": 308,
         "validation": 68,
@@ -91,7 +153,7 @@
       "match": true
     },
     {
-      "claim": "cluster70 split counts (train/validation/test)",
+      "claim": "Table 1 cluster70 split counts (train/validation/test)",
       "expected": {
         "train": 308,
         "validation": 68,
@@ -105,7 +167,7 @@
       "match": true
     },
     {
-      "claim": "random split counts (train/validation/test)",
+      "claim": "Table 1 random split counts (train/validation/test)",
       "expected": {
         "train": 308,
         "validation": 68,
@@ -119,7 +181,7 @@
       "match": true
     },
     {
-      "claim": "random-split exceedance counts at 0.30/0.50/0.70",
+      "claim": "random-split exceedance counts at 0.30/0.50/0.70 (EN)",
       "expected": {
         "0.30": 4,
         "0.50": 2,
@@ -129,6 +191,140 @@
         "0.30": 4,
         "0.50": 2,
         "0.70": 0
+      },
+      "match": true
+    },
+    {
+      "claim": "random-split exceedance counts at 0.30/0.50/0.70 (ZH)",
+      "expected": {
+        "0.30": 4,
+        "0.50": 2,
+        "0.70": 0
+      },
+      "artifact_value": {
+        "0.30": 4,
+        "0.50": 2,
+        "0.70": 0
+      },
+      "match": true
+    },
+    {
+      "claim": "Table 1 random test support per class (2.7, 3.1, 1.1, 2.1, 4.1)",
+      "expected": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "artifact_value": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "match": true
+    },
+    {
+      "claim": "Table 1 cluster70 test support per class (2.7, 3.1, 1.1, 2.1, 4.1)",
+      "expected": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "artifact_value": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "match": true
+    },
+    {
+      "claim": "Table 1 cluster50 test support per class (2.7, 3.1, 1.1, 2.1, 4.1)",
+      "expected": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "artifact_value": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "match": true
+    },
+    {
+      "claim": "Table 1 cluster30 test support per class (2.7, 3.1, 1.1, 2.1, 4.1)",
+      "expected": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "artifact_value": {
+        "2.7": 29,
+        "3.1": 13,
+        "1.1": 9,
+        "2.1": 8,
+        "4.1": 7
+      },
+      "match": true
+    },
+    {
+      "claim": "Section 4.2 EN prose test supports",
+      "expected": {
+        "total": 66,
+        "by_class": [
+          29,
+          13,
+          9,
+          8,
+          7
+        ]
+      },
+      "artifact_value": {
+        "total": 66,
+        "by_class": [
+          29,
+          13,
+          9,
+          8,
+          7
+        ]
+      },
+      "match": true
+    },
+    {
+      "claim": "Section 4.2 ZH prose test supports",
+      "expected": {
+        "total": 66,
+        "by_class": [
+          29,
+          13,
+          9,
+          8,
+          7
+        ]
+      },
+      "artifact_value": {
+        "total": 66,
+        "by_class": [
+          29,
+          13,
+          9,
+          8,
+          7
+        ]
       },
       "match": true
     },
@@ -301,37 +497,639 @@
       "match": true
     },
     {
-      "claim": "test support per class (2.7, 3.1, 1.1, 2.1, 4.1)",
+      "claim": "Table 2 Delta(R-C30) [95% CI] majority",
+      "expected": [
+        0.0,
+        -0.034,
+        0.033
+      ],
+      "artifact_value": [
+        0.0,
+        -0.034,
+        0.033
+      ],
+      "match": true
+    },
+    {
+      "claim": "Table 2 Delta(R-C30) [95% CI] length-logistic",
+      "expected": [
+        -0.019,
+        -0.148,
+        0.116
+      ],
+      "artifact_value": [
+        -0.019,
+        -0.148,
+        0.116
+      ],
+      "match": true
+    },
+    {
+      "claim": "Table 2 Delta(R-C30) [95% CI] aac-logistic",
+      "expected": [
+        -0.009,
+        -0.147,
+        0.122
+      ],
+      "artifact_value": [
+        -0.009,
+        -0.147,
+        0.122
+      ],
+      "match": true
+    },
+    {
+      "claim": "Table 2 Delta(R-C30) [95% CI] kmer3-logistic",
+      "expected": [
+        -0.031,
+        -0.193,
+        0.144
+      ],
+      "artifact_value": [
+        -0.031,
+        -0.193,
+        0.144
+      ],
+      "match": true
+    },
+    {
+      "claim": "Table 2 Delta(R-C30) [95% CI] nearest-homolog",
+      "expected": [
+        0.062,
+        -0.08,
+        0.199
+      ],
+      "artifact_value": [
+        0.062,
+        -0.08,
+        0.199
+      ],
+      "match": true
+    },
+    {
+      "claim": "Table 2 Delta(R-C30) [95% CI] esm2-35m",
+      "expected": [
+        0.084,
+        -0.082,
+        0.261
+      ],
+      "artifact_value": [
+        0.084,
+        -0.082,
+        0.261
+      ],
+      "match": true
+    },
+    {
+      "claim": "Table 2 Delta(R-C30) [95% CI] esm2-150m",
+      "expected": [
+        0.004,
+        -0.157,
+        0.182
+      ],
+      "artifact_value": [
+        0.004,
+        -0.157,
+        0.182
+      ],
+      "match": true
+    },
+    {
+      "claim": "Section 4.2 EN prose C30 ESM-2 Macro-F1",
       "expected": {
-        "2.7": 29,
-        "3.1": 13,
-        "1.1": 9,
-        "2.1": 8,
-        "4.1": 7
+        "esm2-150m": 0.78,
+        "esm2-35m": 0.713
       },
       "artifact_value": {
-        "2.7": 29,
-        "3.1": 13,
-        "1.1": 9,
-        "2.1": 8,
-        "4.1": 7
+        "esm2-150m": 0.78,
+        "esm2-35m": 0.713
       },
       "match": true
     },
     {
-      "claim": "prespecified Random-minus-cluster intervals",
-      "expected": 21,
-      "artifact_value": 21,
+      "claim": "Section 4.2 ZH prose C30 ESM-2 Macro-F1",
+      "expected": {
+        "esm2-150m": 0.78,
+        "esm2-35m": 0.713
+      },
+      "artifact_value": {
+        "esm2-150m": 0.78,
+        "esm2-35m": 0.713
+      },
       "match": true
     },
     {
-      "claim": "all 21 intervals include zero",
+      "claim": "Figure fig_macro_f1 Macro-F1 majority / random",
+      "expected": 0.1221,
+      "artifact_value": 0.1221,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 length-logistic / random",
+      "expected": 0.1707,
+      "artifact_value": 0.1707,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 aac-logistic / random",
+      "expected": 0.2364,
+      "artifact_value": 0.2364,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 kmer3-logistic / random",
+      "expected": 0.3576,
+      "artifact_value": 0.3576,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 nearest-homolog / random",
+      "expected": 0.3691,
+      "artifact_value": 0.3691,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-35m / random",
+      "expected": 0.7973,
+      "artifact_value": 0.7973,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-150m / random",
+      "expected": 0.7837,
+      "artifact_value": 0.7837,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 majority / cluster70",
+      "expected": 0.1221,
+      "artifact_value": 0.1221,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 length-logistic / cluster70",
+      "expected": 0.1424,
+      "artifact_value": 0.1424,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 aac-logistic / cluster70",
+      "expected": 0.3427,
+      "artifact_value": 0.3427,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 kmer3-logistic / cluster70",
+      "expected": 0.4176,
+      "artifact_value": 0.4176,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 nearest-homolog / cluster70",
+      "expected": 0.462,
+      "artifact_value": 0.462,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-35m / cluster70",
+      "expected": 0.7348,
+      "artifact_value": 0.7348,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-150m / cluster70",
+      "expected": 0.8071,
+      "artifact_value": 0.8071,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 majority / cluster50",
+      "expected": 0.1221,
+      "artifact_value": 0.1221,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 length-logistic / cluster50",
+      "expected": 0.1477,
+      "artifact_value": 0.1477,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 aac-logistic / cluster50",
+      "expected": 0.349,
+      "artifact_value": 0.349,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 kmer3-logistic / cluster50",
+      "expected": 0.3892,
+      "artifact_value": 0.3892,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 nearest-homolog / cluster50",
+      "expected": 0.5429,
+      "artifact_value": 0.5429,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-35m / cluster50",
+      "expected": 0.86,
+      "artifact_value": 0.86,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-150m / cluster50",
+      "expected": 0.8439,
+      "artifact_value": 0.8439,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 majority / cluster30",
+      "expected": 0.1221,
+      "artifact_value": 0.1221,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 length-logistic / cluster30",
+      "expected": 0.1894,
+      "artifact_value": 0.1894,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 aac-logistic / cluster30",
+      "expected": 0.2457,
+      "artifact_value": 0.2457,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 kmer3-logistic / cluster30",
+      "expected": 0.3886,
+      "artifact_value": 0.3886,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 nearest-homolog / cluster30",
+      "expected": 0.3067,
+      "artifact_value": 0.3067,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-35m / cluster30",
+      "expected": 0.7131,
+      "artifact_value": 0.7131,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_macro_f1 Macro-F1 esm2-150m / cluster30",
+      "expected": 0.78,
+      "artifact_value": 0.78,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps uses asymmetric error-bar syntax (no symmetric +-)",
       "expected": true,
       "artifact_value": true,
       "match": true
     },
     {
-      "claim": "v0.5.0 replayed deterministic artifacts",
+      "claim": "Figure fig_gaps R - cluster70 majority [diff, lower, upper]",
+      "expected": [
+        0.0,
+        -0.0322,
+        0.0319
+      ],
+      "artifact_value": [
+        0.0,
+        -0.0322,
+        0.0319
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster70 length-logistic [diff, lower, upper]",
+      "expected": [
+        0.0283,
+        -0.0916,
+        0.1421
+      ],
+      "artifact_value": [
+        0.0283,
+        -0.0916,
+        0.1421
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster70 aac-logistic [diff, lower, upper]",
+      "expected": [
+        -0.1063,
+        -0.2551,
+        0.0484
+      ],
+      "artifact_value": [
+        -0.1063,
+        -0.2551,
+        0.0484
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster70 kmer3-logistic [diff, lower, upper]",
+      "expected": [
+        -0.06,
+        -0.2297,
+        0.1282
+      ],
+      "artifact_value": [
+        -0.06,
+        -0.2297,
+        0.1282
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster70 nearest-homolog [diff, lower, upper]",
+      "expected": [
+        -0.0929,
+        -0.2437,
+        0.0747
+      ],
+      "artifact_value": [
+        -0.0929,
+        -0.2437,
+        0.0747
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster70 esm2-35m [diff, lower, upper]",
+      "expected": [
+        0.0624,
+        -0.1099,
+        0.2371
+      ],
+      "artifact_value": [
+        0.0624,
+        -0.1099,
+        0.2371
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster70 esm2-150m [diff, lower, upper]",
+      "expected": [
+        -0.0234,
+        -0.1939,
+        0.1353
+      ],
+      "artifact_value": [
+        -0.0234,
+        -0.1939,
+        0.1353
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 majority [diff, lower, upper]",
+      "expected": [
+        0.0,
+        -0.0354,
+        0.0331
+      ],
+      "artifact_value": [
+        0.0,
+        -0.0354,
+        0.0331
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 length-logistic [diff, lower, upper]",
+      "expected": [
+        0.0229,
+        -0.1021,
+        0.1489
+      ],
+      "artifact_value": [
+        0.0229,
+        -0.1021,
+        0.1489
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 aac-logistic [diff, lower, upper]",
+      "expected": [
+        -0.1127,
+        -0.2655,
+        0.0409
+      ],
+      "artifact_value": [
+        -0.1127,
+        -0.2655,
+        0.0409
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 kmer3-logistic [diff, lower, upper]",
+      "expected": [
+        -0.0316,
+        -0.2,
+        0.1487
+      ],
+      "artifact_value": [
+        -0.0316,
+        -0.2,
+        0.1487
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 nearest-homolog [diff, lower, upper]",
+      "expected": [
+        -0.1738,
+        -0.3454,
+        0.0449
+      ],
+      "artifact_value": [
+        -0.1738,
+        -0.3454,
+        0.0449
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 esm2-35m [diff, lower, upper]",
+      "expected": [
+        -0.0627,
+        -0.2114,
+        0.1154
+      ],
+      "artifact_value": [
+        -0.0627,
+        -0.2114,
+        0.1154
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster50 esm2-150m [diff, lower, upper]",
+      "expected": [
+        -0.0602,
+        -0.2298,
+        0.0966
+      ],
+      "artifact_value": [
+        -0.0602,
+        -0.2298,
+        0.0966
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 majority [diff, lower, upper]",
+      "expected": [
+        0.0,
+        -0.0343,
+        0.0329
+      ],
+      "artifact_value": [
+        0.0,
+        -0.0343,
+        0.0329
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 length-logistic [diff, lower, upper]",
+      "expected": [
+        -0.0187,
+        -0.1479,
+        0.1161
+      ],
+      "artifact_value": [
+        -0.0187,
+        -0.1479,
+        0.1161
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 aac-logistic [diff, lower, upper]",
+      "expected": [
+        -0.0094,
+        -0.1472,
+        0.1221
+      ],
+      "artifact_value": [
+        -0.0094,
+        -0.1472,
+        0.1221
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 kmer3-logistic [diff, lower, upper]",
+      "expected": [
+        -0.031,
+        -0.1927,
+        0.1436
+      ],
+      "artifact_value": [
+        -0.031,
+        -0.1927,
+        0.1436
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 nearest-homolog [diff, lower, upper]",
+      "expected": [
+        0.0623,
+        -0.0796,
+        0.1987
+      ],
+      "artifact_value": [
+        0.0623,
+        -0.0796,
+        0.1987
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 esm2-35m [diff, lower, upper]",
+      "expected": [
+        0.0841,
+        -0.0817,
+        0.261
+      ],
+      "artifact_value": [
+        0.0841,
+        -0.0817,
+        0.261
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps R - cluster30 esm2-150m [diff, lower, upper]",
+      "expected": [
+        0.0036,
+        -0.157,
+        0.1816
+      ],
+      "artifact_value": [
+        0.0036,
+        -0.157,
+        0.1816
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps all 21 plotted intervals include zero",
+      "expected": true,
+      "artifact_value": true,
+      "match": true
+    },
+    {
+      "claim": "Figure fig_gaps all 21 plotted intervals lie within [xmin, xmax]",
+      "expected": true,
+      "artifact_value": true,
+      "match": true
+    },
+    {
+      "claim": "v0.6.0 prespecified Random-minus-cluster intervals",
+      "expected": 21,
+      "artifact_value": 21,
+      "match": true
+    },
+    {
+      "claim": "v0.6.0 all 21 intervals include zero",
+      "expected": true,
+      "artifact_value": true,
+      "match": true
+    },
+    {
+      "claim": "v0.5.0 prespecified Random-minus-cluster intervals",
+      "expected": 21,
+      "artifact_value": 21,
+      "match": true
+    },
+    {
+      "claim": "v0.5.0 all 21 intervals include zero",
+      "expected": true,
+      "artifact_value": true,
+      "match": true
+    },
+    {
+      "claim": "v0.5.0 replayed deterministic artifacts (EN)",
+      "expected": 430,
+      "artifact_value": 430,
+      "match": true
+    },
+    {
+      "claim": "v0.5.0 replayed deterministic artifacts (ZH)",
       "expected": 430,
       "artifact_value": 430,
       "match": true
@@ -343,15 +1141,131 @@
       "match": true
     },
     {
-      "claim": "v0.6.0 replayed deterministic files",
+      "claim": "v0.6.0 replayed deterministic files (EN)",
       "expected": 11,
       "artifact_value": 11,
       "match": true
     },
     {
-      "claim": "v0.6.0 replay deterministic mismatches",
+      "claim": "v0.6.0 replayed deterministic files (ZH)",
+      "expected": 11,
+      "artifact_value": 11,
+      "match": true
+    },
+    {
+      "claim": "v0.6.0 replay deterministic mismatches (EN)",
       "expected": 0,
       "artifact_value": 0,
+      "match": true
+    },
+    {
+      "claim": "v0.6.0 replay deterministic mismatches (ZH)",
+      "expected": 0,
+      "artifact_value": 0,
+      "match": true
+    },
+    {
+      "claim": "Abstract EN headline counts (cohort, crossings, violations, 21/21)",
+      "expected": [
+        442,
+        0,
+        0,
+        21,
+        21
+      ],
+      "artifact_value": [
+        442,
+        0,
+        0,
+        21,
+        21
+      ],
+      "match": true
+    },
+    {
+      "claim": "Abstract ZH headline counts (cohort, violations, 21/21)",
+      "expected": [
+        442,
+        0,
+        21,
+        21
+      ],
+      "artifact_value": [
+        442,
+        0,
+        21,
+        21
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure 1 KPI cohort card (EN)",
+      "expected": [
+        442,
+        2632,
+        1182
+      ],
+      "artifact_value": [
+        442,
+        2632,
+        1182
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure 1 KPI cohort card (ZH)",
+      "expected": [
+        442,
+        2632,
+        1182
+      ],
+      "artifact_value": [
+        442,
+        2632,
+        1182
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure 1 KPI grouped violations",
+      "expected": 0,
+      "artifact_value": 0,
+      "match": true
+    },
+    {
+      "claim": "Figure 1 KPI replay card (EN)",
+      "expected": [
+        430,
+        11
+      ],
+      "artifact_value": [
+        430,
+        11
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure 1 KPI replay card (ZH)",
+      "expected": [
+        430,
+        11
+      ],
+      "artifact_value": [
+        430,
+        11
+      ],
+      "match": true
+    },
+    {
+      "claim": "Figure 1 KPI intervals including zero",
+      "expected": [
+        21,
+        21
+      ],
+      "artifact_value": [
+        21,
+        21
+      ],
       "match": true
     }
   ],

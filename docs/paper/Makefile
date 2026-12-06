@@ -1,22 +1,30 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
-TYPST ?= typst
+.PHONY: all xelatex check preview clean
+
 BUILD_DIR := build
-TYPST_FLAGS := --root ../..
+PDF := $(BUILD_DIR)/main.pdf
+SOURCES := main.tex style/healthcard.sty bib/references.bib $(wildcard sections/*.tex) $(wildcard figures/*.tex)
 
-.PHONY: all clean check
+# Default: pure pdfLaTeX (matches lang=en, 100% Type 1 arXiv-safe)
+all: $(PDF)
 
-all: $(BUILD_DIR)/paper.pdf
+$(PDF): $(SOURCES)
+	@mkdir -p $(BUILD_DIR)
+	latexmk -pdf main.tex
 
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
-
-$(BUILD_DIR)/paper.pdf: paper.typ references.bib ../../results/released/v0.6.0/figures/macro_f1_by_split.pdf ../../results/released/v0.6.0/figures/generalization_gap.pdf | $(BUILD_DIR)
-	$(TYPST) compile $(TYPST_FLAGS) paper.typ $@
+# Recommended when compiling with lang=zh or lang=bilingual (uses TeX Live Fandol CJK fonts)
+xelatex: $(SOURCES)
+	@mkdir -p $(BUILD_DIR)
+	latexmk -xelatex main.tex
 
 check: all
-	@test -s $(BUILD_DIR)/paper.pdf
+	@test -s $(PDF)
+
+preview: $(PDF)
+	@mkdir -p $(BUILD_DIR)/preview
+	pdftoppm -png -r 180 $(PDF) $(BUILD_DIR)/preview/page
 
 clean:
-	$(TYPST) compile --help >/dev/null
-	find $(BUILD_DIR) -type f \( -name '*.pdf' -o -name '*.png' \) -delete 2>/dev/null || true
+	latexmk -C
+	rm -rf $(BUILD_DIR)

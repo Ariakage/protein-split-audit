@@ -24,9 +24,9 @@ authoritative submission artifact and must stay in sync with this rendering.
   Acknowledgements, References.
 - `paper.bib` — references copied from `paper/paper.bib`; the software entry
   is expressed as a `misc` entry so `plainnat` renders it without warnings.
-- `figures/workflow.pdf` — rendered from `docs/paper/images/workflow.svg`
-  (the same source the Typst manuscript uses); pdflatex cannot include SVG
-  directly. The Makefile regenerates it when the SVG changes.
+- `figures/workflow.pdf` — rendered from `figures/workflow.svg`
+  (pdflatex cannot include SVG directly). The Makefile regenerates it when
+  the SVG changes.
 - `Makefile` — builds `build/paper.pdf` with latexmk (ignored by Git).
 
 The two result figures (Test Macro-F1 by split, Random-minus-cluster gaps)
@@ -46,7 +46,7 @@ checked-in `figures/workflow.pdf` lets the build skip that step.
 
 ## Content sync
 
-Every number here mirrors the verified manuscript (`docs/paper/paper.typ`)
+Every number here mirrors the verified manuscript (`docs/paper/main.tex`)
 and the JOSS draft (`paper/paper.md`). Do not introduce numbers into this
 rendering without updating those sources and rerunning
 `scripts/verify_manuscript_numbers.py`.

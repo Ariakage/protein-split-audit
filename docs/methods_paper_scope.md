@@ -57,21 +57,35 @@ It is not a new splitting-algorithm paper and not a general enzyme benchmark pap
 
 ## Submission blockers and maintainer decisions
 
-The manuscript may be drafted now. Submission remains blocked until all items below are resolved:
+All foundational metadata, verification, and archival decisions below are now recorded in
+`paper/readiness.yaml`; formal submission (`submission_status: blocked`) remains gated only on the
+maintainer pre-submission checklist in `paper/jors/README.md`:
 
-- choose a target journal and adapt its article template and length limits;
-- the author and corresponding-author metadata are now fixed as Chen Jiajie (Aria Chen), Hangzhou No.11 High
-  School, `ariakage233@gmail.com`, ORCID `0009-0001-6214-219X`; supply a postal address if the
-  selected journal requires one;
-- supply and approve the funding statement and conflict-of-interest statement;
-- review and approve the AI-use disclosure in `paper/paper.md`;
-- create a permanent software archive and DOI for the exact submission release;
-- complete at least one independent clean-checkout reproduction by someone other than the primary
-  implementation operator, recording environment and artifact hashes;
-- decide whether the paper will remain a single-organism methods demonstration or add a separately
-  prespecified external dataset before submission;
-- verify every numerical statement against the released aggregate files and freeze the manuscript
-  source hash before submission.
+- **Target journal (resolved 2026-08-30):** the Journal of Open Research Software (JORS) is
+  selected as the first submission venue (`paper/jors/`), alongside the single-source LaTeX
+  companion preprint (`docs/paper/`, arXiv `q-bio.QM`, CC BY 4.0); the JOSS draft
+  (`paper/paper.md`) remains prepared for possible later submission once the six-month
+  public-history requirement (after 2027-01-14) and adoption evidence are met.
+- **Author and corresponding-author metadata (confirmed):** Chen Jiajie (Aria Chen), Independent
+  Researcher (Hangzhou, Zhejiang, China), `ariakage233@gmail.com`, ORCID `0009-0001-6214-219X`;
+  supply a postal address only if the selected journal requires one.
+- **Funding, contributor roles, and conflict-of-interest statements (declared and approved):**
+  recorded in the manuscripts and `paper/readiness.yaml`.
+- **AI-use disclosure (approved):** reviewed and recorded across the manuscripts and
+  `paper/readiness.yaml`.
+- **Permanent software archive (deposited 2026-08-29):** Zenodo record 22164608, DOI
+  `10.5281/zenodo.22164608` (bound to tag `v0.7.0`, Apache-2.0).
+- **Independent clean-checkout reproduction (completed):** verified on tag `v0.7.0` (commit
+  `50b6ce08`) by an external reviewer (GitHub user `urntt`, GitHub issue #7) with matching
+  `uv.lock`, 837 passing tests, and byte-identical demo artifact hashes.
+- **External dataset scope (decided):** deferred; the manuscript remains a bounded
+  single-organism methods demonstration, and external cohorts are left as future work.
+- **Number verification and manuscript source hashes (completed):** every reported table entry and
+  figure interval in `docs/paper/` is parsed and cross-checked by
+  `scripts/verify_manuscript_numbers.py`, with source hashes logged in
+  `docs/attestations/manuscript-number-verification.json`.
+- **Remaining submission gate:** maintainer final read, submission-system account/APC, suggested
+  reviewers, and cover letter as listed in `paper/jors/README.md`.
 
 The historical released artifacts are immutable. Post-release approvals or clarifications must be
 added as separate attestations, never written back into a released manifest.

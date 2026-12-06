@@ -22,8 +22,8 @@ completed:
   repository_description_matches_claim_boundary: true
   author_affiliation_confirmed: true
   corresponding_author_metadata_confirmed: true
-  bilingual_typst_manuscript_present: true
-  elegant_paper_template_pinned: true
+  bilingual_latex_manuscript_present: true
+  tech_report_template_pinned: true
   manuscript_numbers_cross_checked_against_released_artifacts: true
   manuscript_source_hashes_registered: true
   initial_preprint_platform_selected: true

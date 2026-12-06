@@ -1,0 +1,68 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% sections/02_design.tex -- Design Goals, Evidence Model & Formal Guarantees
+%% =============================================================================
+\hcsecbi{设计目标与证据模型}{Design Goals and Evidence Model}
+\label{sec:design}
+
+\hcbipair{%
+ProteinSplitAudit 把数据划分视为一条处理链的输出，而不是一个孤立的 CSV 文件。每个确定性阶段在运行前检查父产物并拒绝静默覆盖。内容哈希绑定来源字节、规范化表格、配置、队列成员、划分分配、模型身份与公开聚合结果。时间戳和运行环境细节放在单独的运行 provenance 中，因而两次等价运行仍可生成逐字节相同的科学内容。%
+}{%
+ProteinSplitAudit treats a data split as the output of a processing chain rather than an isolated CSV file. Every deterministic stage checks its parent artifacts before running and refuses silent overwrite. Content hashes bind source bytes, normalized tables, configurations, cohort membership, split assignments, model identities, and public aggregate results. Timestamps and runtime details live in separate run provenance, so two equivalent runs still produce byte-identical scientific content.%
+}
+
+\begin{hccard}[\hcbisep{四项核心实现规则}{Four Core Implementation Rules}]
+  \begin{enumerate}
+    \item \textbf{\hcbi{拒绝含糊输入}{Refuse ambiguous input}:}
+      \hcifzh{候选构建只接受一个完整的四级 EC 注释、标准氨基酸字符和规定长度；完全相同的序列若对应不同 EC 二级标签，则整组拒绝。}%
+      \hcifen{Candidate construction accepts only one complete four-level EC annotation, standard amino-acid characters, and the prescribed length range; an exact-sequence group with conflicting EC level-2 labels is rejected as a whole.}%
+      \hcifbi{候选构建只接受完整四级 EC 注释、标准 20 种氨基酸及规定长度，标签冲突的完全相同序列整组拒绝。{\color{hcMuted}(Only one complete 4-level EC, standard AA, valid length; conflicting exact duplicates rejected as a group.)}}
+    \item \textbf{\hcbi{明确相似性的含义}{Make similarity semantics explicit}:}
+      \hcifzh{MMseqs2~\cite{steinegger2017mmseqs2} 在冻结参数下提供观测到的序列对。对阈值 $t$，每个序列一致性不低于 $t$ 的合格序列对形成一条无向边；用于分组分配的最小单元是连通分量，不是代表序列聚类。}%
+      \hcifen{MMseqs2~\cite{steinegger2017mmseqs2} supplies the observed sequence pairs under frozen parameters. For a threshold $t$, every eligible pair with sequence identity at least $t$ forms an undirected edge; the smallest unit for grouped allocation is the connected component, not a representative-sequence cluster.}%
+      \hcifbi{MMseqs2~\cite{steinegger2017mmseqs2} 冻结参数给出观测对，阈值 $t$ 下以连通分量为不可分割单元而非代表序列聚类。{\color{hcMuted}(Frozen MMseqs2 observed pairs form undirected edges at threshold $t$; connected components are indivisible units.)}}
+    \item \textbf{\hcbi{拟合信息只来自训练集}{Keep fitting information inside Train}:}
+      \hcifzh{缩放器、类别权重、分类器以及最近同源方法的目标数据库都只使用训练集；验证集用于协议冻结前的开发；完整预测身份封存以后，程序才载入测试标签。}%
+      \hcifen{Scalers, class weights, classifiers, and the target database of the nearest-homolog method all use Train only; Validation served protocol development before freezing, and Test labels are loaded into memory only after the full prediction identity has been sealed.}%
+      \hcifbi{缩放器、权重、分类器与最近同源检索库仅使用训练集；预测身份封存后才载入测试标签。{\color{hcMuted}(All preprocessing, models, and nearest-homolog DBs fit on Train only; Test labels join after prediction sealing.)}}
+    \item \textbf{\hcbi{只公开足以审查的材料}{Publish the minimum useful evidence}:}
+      \hcifzh{发布物包含 manifest、哈希、计数、聚合指标和通过隐私检查的图；自 \texttt{v0.2.0} 起，序列、accession、embedding、拟合模型、逐行预测、缓存、访问 ledger 与本地路径均不进入版本控制（早期 \texttt{v0.1.0} 的不含序列别名审计文件已隔离存档于 \texttt{results/\allowbreak released/\allowbreak v0.1.0/\allowbreak legacy/\allowbreak pilot.deduplication.json}）。}%
+      \hcifen{Releases contain manifests, hashes, counts, aggregate metrics, and figures that pass privacy checks; from \texttt{v0.2.0} onward, sequences, accessions, embeddings, fitted models, per-row predictions, caches, access ledgers, and local paths never enter version control (a historical, sequence-free \texttt{v0.1.0} alias audit remains quarantined at \texttt{results/\allowbreak released/\allowbreak v0.1.0/\allowbreak legacy/\allowbreak pilot.deduplication.json}).}%
+      \hcifbi{仅公开发布 manifest、哈希、计数、聚合指标与隐私检查图；自 \texttt{v0.2.0} 起绝不将序列、accession 或逐行预测纳入版本控制（早期 \texttt{v0.1.0} 别名审计已隔离存档）。{\color{hcMuted}(Only manifests, hashes, counts, aggregates, and privacy-checked figures are public; from v0.2.0 onward no sequences, accessions, or per-row predictions enter version control, apart from the quarantined legacy v0.1.0 alias audit.)}}
+  \end{enumerate}
+\end{hccard}
+
+\hcneedspace[14\baselineskip]
+\begin{hcdefinition}{\hcbisep{观测边相似性图与分量标识}{Observed-Edge Graph \& Component ID}}{strict-graph}
+  \hcbipair{%
+    设 $V$ 为冻结队列蛋白质集合，$\mathcal{P}_{\mathrm{MMseqs2}}$ 为冻结的 MMseqs2 判定条件，给出规范化观测对集合与对应序列一致性 $\operatorname{id}(u, v) \in [0, 1]$。对任意阈值 $t \in \{0.70, 0.50, 0.30\}$，严格相似性图定义为无向图 $G_t = (V, E_t)$，其中：
+  }{%
+    Let $V$ be the frozen cohort of proteins and let $\mathcal{P}_{\mathrm{MMseqs2}}$ be the frozen MMseqs2 search predicate returning normalized observed pairs with sequence identity $\operatorname{id}(u, v) \in [0, 1]$. For any threshold $t \in \{0.70, 0.50, 0.30\}$, the strict similarity graph is the undirected graph $G_t = (V, E_t)$ with
+  }
+  \vspace{-3pt}
+  \begin{equation}
+    E_t = \big\{\{u, v\} \subseteq V : u \ne v,\; (u, v) \in \mathcal{P}_{\mathrm{MMseqs2}},\; \operatorname{id}(u, v) \ge t\big\}.
+    \label{eq:strict-edge}
+  \end{equation}
+  \hcbipair{%
+    记 $\mathcal{C}(G_t)$ 为 $G_t$ 的连通分量划分。每个分量 $C \in \mathcal{C}(G_t)$ 的确定性标识符定义为成员精确序列哈希排序后的摘要：$h(C) = \operatorname{SHA256}\!\big(\operatorname{sort}\{s(u) : u \in C\}\big)$，因此成员身份与输入次序或代表序列无关。
+  }{%
+    Let $\mathcal{C}(G_t)$ denote the connected-component partition of $G_t$. The deterministic identifier of each component $C \in \mathcal{C}(G_t)$ is $h(C) = \operatorname{SHA256}\!\big(\operatorname{sort}\{s(u) : u \in C\}\big)$, where $s(u)$ is the exact-sequence SHA-256 of $u$, making component identity invariant to input order and representative choice.
+  }
+\end{hcdefinition}
+
+\begin{hctheorem}{\hcbisep{分量嵌套与零跨界不变量}{Component Nesting \& Zero-Crossing}}{nesting}
+  \hcbipair{%
+    由式~\eqref{eq:strict-edge}，当阈值依次放宽 $t_1 > t_2 > t_3$（即 $0.70 > 0.50 > 0.30$）时，边集满足单调包含 $E_{0.70} \subseteq E_{0.50} \subseteq E_{0.30}$。因此连通分量划分严格嵌套：对每个 $C \in \mathcal{C}(G_{0.70})$，存在唯一 $C' \in \mathcal{C}(G_{0.50})$ 与 $C'' \in \mathcal{C}(G_{0.30})$ 使 $C \subseteq C' \subseteq C''$，且 $|\mathcal{C}(G_{0.70})| \ge |\mathcal{C}(G_{0.50})| \ge |\mathcal{C}(G_{0.30})|$。当分配函数 $\pi_t : V \to \{\mathrm{Train}, \mathrm{Val}, \mathrm{Test}\}$ 在 $\mathcal{C}(G_t)$ 上取常值时，任何边 $\{u, v\} \in E_t$ 均不能跨越划分边界。
+  }{%
+    Under Eq.~\eqref{eq:strict-edge}, relaxing thresholds $0.70 > 0.50 > 0.30$ yields monotone edge inclusion $E_{0.70} \subseteq E_{0.50} \subseteq E_{0.30}$. Consequently, connected components strictly nest: for every $C \in \mathcal{C}(G_{0.70})$ there exist unique $C' \in \mathcal{C}(G_{0.50})$ and $C'' \in \mathcal{C}(G_{0.30})$ such that $C \subseteq C' \subseteq C''$, and $|\mathcal{C}(G_{0.70})| \ge |\mathcal{C}(G_{0.50})| \ge |\mathcal{C}(G_{0.30})|$. Whenever split assignment $\pi_t : V \to \{\mathrm{Train}, \mathrm{Val}, \mathrm{Test}\}$ is constant on every $C \in \mathcal{C}(G_t)$, no edge $\{u, v\} \in E_t$ can cross a partition boundary.
+  }
+\end{hctheorem}
+
+\begin{hcproposition}{\hcbisep{条件化审计边界}{Predicate-Conditional Audit Scope}}{conditional-audit}
+  \hcbipair{%
+    这些规则不能证明两条蛋白质在生物学上相互独立。MMseqs2 是启发式搜索，未报告边仅表示在冻结判定条件 $\mathcal{P}_{\mathrm{MMseqs2}}$ 下未观测到边；同时，下游划分干净不能证明外部预训练蛋白语言模型（如 ESM-2）与测试序列在预训练语料上相互独立~\cite{hermann2024pretraining}。软件显式保留这一条件，不将其扩写为更强的生物学声明。
+  }{%
+    These rules cannot prove that two proteins are biologically independent. Because MMseqs2 is a heuristic search, an unreported edge means only that no edge was observed under the frozen predicate $\mathcal{P}_{\mathrm{MMseqs2}}$. Likewise, clean downstream splits do not prove that an externally pretrained protein language model such as ESM-2 is independent of Test sequences in its pretraining corpus~\cite{hermann2024pretraining}. The software preserves this condition explicitly rather than inflating it into a stronger biological claim.
+  }
+\end{hcproposition}

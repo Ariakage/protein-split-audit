@@ -4,7 +4,7 @@
 
 This folder holds the manuscript adapted to the Journal of Open Research
 Software (JORS) software-metapaper format, chosen by the maintainer on
-2026-08-30 as the first journal submission venue. The bilingual Typst draft
+2026-08-30 as the first journal submission venue. The single-source LaTeX manuscript
 (`docs/paper/`) remains the full companion manuscript; the JOSS draft
 (`paper/paper.md`) remains prepared for a possible later JOSS submission.
 
@@ -16,7 +16,7 @@ Software (JORS) software-metapaper format, chosen by the maintainer on
   Interests, Acknowledgements, Author Contributions, and AI-Use Disclosure.
   The section structure mirrors recently published JORS software metapapers.
 - `references.bib` — references used by `paper.md`, kept consistent with
-  `docs/paper/references.bib`.
+  `docs/paper/bib/references.bib`.
 - `Makefile` — renders a submission DOCX with pandoc into `build/`.
 
 ## Render the submission file
@@ -32,7 +32,7 @@ reference list and section order before upload.
 ## Pre-submission checklist
 
 - Maintainer final read of `paper.md` (all numbers must stay consistent with
-  `docs/paper/paper.typ` and `scripts/verify_manuscript_numbers.py`).
+  `docs/paper/main.tex` and `scripts/verify_manuscript_numbers.py`).
 - Confirm the JORS article-processing charge and create an account at the
   journal's submission system.
 - Suggested reviewers: identify independent candidates (the reviewer of

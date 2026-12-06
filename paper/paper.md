@@ -11,7 +11,7 @@ tags:
 author: Aria Chen
 authors:
   - name: Aria Chen
-    affiliation: Hangzhou No.11 High School
+    affiliation: Independent Researcher
     email: ariakage233@gmail.com
     orcid: 0009-0001-6214-219X
     corresponding: true
@@ -55,8 +55,9 @@ splitting for one- and two-dimensional biomedical data and balances specified cl
 objectives.
 
 ProteinSplitAudit addresses the complementary operational problem of preserving the complete
-evaluation lineage around a similarity-aware split. It builds on UniProt, MMseqs2, scikit-learn,
-and frozen protein-language-model representations instead of replacing those tools.
+evaluation lineage around a similarity-aware split. It builds on UniProt, MMseqs2, scikit-learn
+[@pedregosa2011scikit], and frozen protein-language-model representations instead of replacing those
+tools.
 
 The project therefore treats protocols, content hashes, manifests, gates, replay reports, and
 release allowlists as first-class outputs. Its main contribution is not a new graph-partitioning
@@ -99,8 +100,10 @@ resolved.
 The real Test path is capability-gated. An attestation binds a clean execution commit, lockfile,
 input hashes, method matrix, allowed session names, session count, and permanent maintainer
 approval. Predictions are sealed before Test labels are joined in memory. Formal execution cannot
-resume a partial matrix or add a third session. Publication admits only a fixed aggregate file
-set and rejects record identifiers, sequences, private paths, and secrets.
+resume a partial matrix or add a third session. From v0.2.0 onward, publication admits only a
+fixed aggregate file set and rejects record identifiers, sequences, private paths, and secrets
+(the sole historical exception is a quarantined, sequence-free v0.1.0 alias audit archived at
+`results/released/v0.1.0/legacy/pilot.deduplication.json`).
 
 # Bounded pilot demonstration
 
@@ -173,10 +176,14 @@ approved frozen protocols and access gates, supplied permanent approval records,
 changes, and controlled commits and releases. Generated work was checked with static analysis,
 offline tests, artifact hashes, replay gates, and human review. No AI system was authorized to
 approve a protocol, impersonate the maintainer, open additional Test access, or create a release
-without explicit maintainer authorization. This disclosure must be reviewed and adapted to the
-target journal's policy before submission.
+without explicit maintainer authorization. This disclosure has been reviewed by the author and
+will be adapted to JOSS policy if submitted once eligibility criteria are met.
 
 # Acknowledgements
 
-Funding, contributor roles, conflicts of interest, and the target journal's required declarations
-remain to be supplied and approved by the maintainer before submission.
+The author thanks the maintainers of UniProt, MMseqs2, ESM-2, and scikit-learn, and the
+independent reviewer (GitHub user urntt) who completed the clean-checkout reproduction recorded in
+GitHub issue #7. No research funding supported this work; the project was partially refined during
+the Zhijisong Minicamp2026 hackathon (AI+Life Science track champion; prize: a 500-CNY JD.com
+E-card, a competition award rather than research funding). Aria Chen is the sole author and
+declares no competing interests.

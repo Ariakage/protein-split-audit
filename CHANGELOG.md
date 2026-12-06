@@ -19,6 +19,12 @@ semantic versioning where it applies.
 
 ### Changed
 
+- Migrated the companion methods manuscript (`docs/paper/`) from Typst (`elegant-paper`) to
+  LaTeX using the AkaTechReport template (`theme=apple`, default `lang=en` with single-source
+  `lang=zh` and `lang=bilingual` support, native TikZ workflow diagram, and PGFPlots figures
+  backed by `results/released/v0.6.0/split_performance_summary.csv`).
+- Updated author affiliation across all manuscript drafts and metadata to Independent Researcher
+  (Hangzhou, Zhejiang, China), removing the former school affiliation and street address.
 - Renamed manuscript appendix A.2 to "投稿前清单的处理记录 (Pre-Submission
   Checklist Record)" now that all six checklist items are completed.
 - Registered the completed independent reproduction (GitHub issue #7) in the

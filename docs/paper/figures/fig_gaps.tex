@@ -1,0 +1,114 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% figures/fig_gaps.tex -- 21 Random-Minus-Cluster Macro-F1 95% Bootstrap CIs
+%% Source: results/released/v0.6.0/split_performance_summary.csv
+%% =============================================================================
+\begin{figure}[t]
+  \centering
+  \begin{hcframecard}
+    \begin{tikzpicture}
+      \begin{axis}[
+        hcaxis,
+        width=0.98\linewidth,
+        height=0.96\linewidth,
+        xlabel={\hcifzh{Macro-F1 差值（随机 $-$ 聚类，95\% CI）}\hcifen{Macro-F1 Difference (Random $-$ Cluster, 95\% CI)}\hcifbi{Macro-F1 差值 (R $-$ C, 95\% CI)}},
+        xmin=-0.39, xmax=0.33,
+        ymin=0.45, ymax=7.55,
+        xtick={-0.3,-0.2,-0.1,0,0.1,0.2,0.3},
+        ytick={1,2,3,4,5,6,7},
+        yticklabels={
+          \hcifzh{多数类}\hcifen{Majority}\hcifbi{多数类},
+          \hcifzh{长度}\hcifen{Length}\hcifbi{长度},
+          AAC,
+          3-mer,
+          \hcifzh{最近同源}\hcifen{Homolog}\hcifbi{最近同源},
+          ESM-2 35M,
+          ESM-2 150M
+        },
+        ymajorgrids=false,
+        xmajorgrids=true,
+        axis y line*=left,
+        axis x line*=bottom,
+        legend columns=3,
+        legend style={
+          at={(0.5,1.03)},
+          anchor=south,
+          /tikz/every even column/.append style={column sep=5pt},
+          font=\sffamily\fontsize{6.4}{7.8}\selectfont,
+          inner sep=2.2pt
+        },
+        clip=false
+      ]
+        %% Subtle alternating horizontal bands per method
+        \fill[hcCanvas] (axis cs:-0.39,1.5) rectangle (axis cs:0.33,2.5);
+        \fill[hcCanvas] (axis cs:-0.39,3.5) rectangle (axis cs:0.33,4.5);
+        \fill[hcCanvas] (axis cs:-0.39,5.5) rectangle (axis cs:0.33,6.5);
+
+        %% Zero reference line (all 21 intervals cross x = 0)
+        \draw[hcPrimary, line width=0.85pt, densely dashed]
+          (axis cs:0,0.48) -- (axis cs:0,7.52);
+
+        %% R - C70 (y + 0.21)
+        \addplot+[
+          only marks, color=hcPrimaryDeep, mark=*, mark size=1.65pt,
+          mark options={fill=hcPrimaryDeep, draw=hcPrimaryDeep},
+          error bars/.cd, x dir=both, x explicit,
+          error bar style={line width=0.85pt, color=hcPrimaryDeep},
+          error mark options={rotate=90, mark size=1.4pt, line width=0.65pt, color=hcPrimaryDeep}
+        ] coordinates {
+          ( 0.0000, 1.21) -= (0.0322, 0) += (0.0319, 0)
+          ( 0.0283, 2.21) -= (0.1199, 0) += (0.1138, 0)
+          (-0.1063, 3.21) -= (0.1488, 0) += (0.1547, 0)
+          (-0.0600, 4.21) -= (0.1697, 0) += (0.1882, 0)
+          (-0.0929, 5.21) -= (0.1508, 0) += (0.1676, 0)
+          ( 0.0624, 6.21) -= (0.1723, 0) += (0.1747, 0)
+          (-0.0234, 7.21) -= (0.1705, 0) += (0.1587, 0)
+        };
+        \addlegendentry{R $-$ C70}
+
+        %% R - C50 (y + 0.00)
+        \addplot+[
+          only marks, color=hcPrimary, mark=square*, mark size=1.55pt,
+          mark options={fill=hcSurface, draw=hcPrimary, line width=0.8pt},
+          error bars/.cd, x dir=both, x explicit,
+          error bar style={line width=0.85pt, color=hcPrimary!85!hcSurface},
+          error mark options={rotate=90, mark size=1.4pt, line width=0.65pt, color=hcPrimary}
+        ] coordinates {
+          ( 0.0000, 1.00) -= (0.0354, 0) += (0.0331, 0)
+          ( 0.0229, 2.00) -= (0.1250, 0) += (0.1260, 0)
+          (-0.1127, 3.00) -= (0.1528, 0) += (0.1536, 0)
+          (-0.0316, 4.00) -= (0.1684, 0) += (0.1803, 0)
+          (-0.1738, 5.00) -= (0.1716, 0) += (0.2187, 0)
+          (-0.0627, 6.00) -= (0.1487, 0) += (0.1781, 0)
+          (-0.0602, 7.00) -= (0.1696, 0) += (0.1568, 0)
+        };
+        \addlegendentry{R $-$ C50}
+
+        %% R - C30 (y - 0.21)
+        \addplot+[
+          only marks, color=hcAccentDeep, mark=diamond*, mark size=1.8pt,
+          mark options={fill=hcAccentDeep, draw=hcAccentDeep},
+          error bars/.cd, x dir=both, x explicit,
+          error bar style={line width=0.85pt, color=hcAccentDeep},
+          error mark options={rotate=90, mark size=1.4pt, line width=0.65pt, color=hcAccentDeep}
+        ] coordinates {
+          ( 0.0000, 0.79) -= (0.0343, 0) += (0.0329, 0)
+          (-0.0187, 1.79) -= (0.1292, 0) += (0.1348, 0)
+          (-0.0094, 2.79) -= (0.1378, 0) += (0.1315, 0)
+          (-0.0310, 3.79) -= (0.1617, 0) += (0.1746, 0)
+          ( 0.0623, 4.79) -= (0.1419, 0) += (0.1364, 0)
+          ( 0.0841, 5.79) -= (0.1658, 0) += (0.1769, 0)
+          ( 0.0036, 6.79) -= (0.1606, 0) += (0.1780, 0)
+        };
+        \addlegendentry{R $-$ C30}
+      \end{axis}
+    \end{tikzpicture}
+  \end{hcframecard}
+  \hcbicaption{%
+    全部 21 个预先规定的随机划分减聚类划分 Macro-F1 差值及 95\% 冻结分量 bootstrap 区间（2{,}000 次重抽样，种子 2026，源自 \texttt{v0.6.0/\allowbreak split\_performance\_summary.csv}）。所有 21 条区间均跨越零参考线。%
+  }{%
+    All 21 prespecified Random-minus-cluster Macro-F1 differences with 95\% frozen component-bootstrap intervals (2,000 iterations, seed 2026; exact values from \texttt{v0.6.0/\allowbreak split\_performance\_summary.csv}). Every interval crosses the dashed zero line.%
+  }
+  \Description{Forest plot of 21 horizontal 95 percent bootstrap confidence intervals for Random minus Cluster70, Cluster50, and Cluster30 Macro-F1 across seven methods. Every interval spans the vertical dashed line at zero.}
+  \label{fig:gaps}
+\end{figure}

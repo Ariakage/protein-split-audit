@@ -1,0 +1,111 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% sections/06_discussion_conclusion.tex -- Discussion, Conclusion, Declarations
+%% =============================================================================
+\hcneedspace[6\baselineskip]
+\hcsecbi{讨论}{Discussion}
+\label{sec:discussion}
+
+\hcsubsecbi{贡献边界}{Boundary of the Claims}
+\label{sec:discussion:claims}
+
+\hcbipair{%
+本文的贡献是一个审查方法，不是一个新算法，也不是一个基准结论。工作流把相似性感知评估中常被口头带过的决定变成可以逐条核对的产物：来源字节、候选规则、图语义、划分验证、仅训练集拟合、测试集授权、重放与公开过滤由同一条哈希链相连。\textit{大肠杆菌} K-12 pilot 说明这条链可以完整运行并被第三方复现，包括对重放失败的处理。%
+}{%
+The contribution of this paper is a method of review, not a new algorithm and not a benchmark conclusion. The workflow turns decisions that are usually talked over in similarity-aware evaluation into artifacts that can be checked one by one: source bytes, candidate rules, graph semantics, split validation, Train-only fitting, Test authorization, replay, and public filtering are joined by one hash chain. The \textit{E.~coli} K-12 pilot shows that this chain can run end to end and be reproduced by a third party, including the handling of failed replays.%
+}
+
+\hcbipair{%
+21 个区间全部包含零这一结果不能被读成“随机划分没有问题”。这个随机对照观测到的高一致性泄漏本来就少，统计功效也受 66 条测试序列的限制。它只能说明：在这套冻结条件下，聚类划分相对随机划分的性能差异没有被观测到。%
+}{%
+The fact that all 21 intervals include zero must not be read as ``random splitting is fine.'' The random control already shows little high-identity leakage, and statistical power is limited by 66 Test sequences. It only shows that, under these frozen conditions, no performance difference between clustered and random splits was observed.%
+}
+
+\hcsubsecbi{局限性}{Limitations}
+\label{sec:discussion:limitations}
+
+\begin{hccaveat}[\hcbisep{研究边界与局限性声明}{Scope Boundary \& Limitations Caveat}]
+  \hcbipair{%
+    本研究仅覆盖单一物种（\textit{大肠杆菌} K-12）、单一 UniProt 发布版（\texttt{2026\_02}）、5 个较粗 EC 二级类别、单一队列随机种子和每划分 66 条测试蛋白。这些限制是结论边界的组成部分，而非事后说明。%
+  }{%
+    This pilot covers one organism (\textit{E.~coli} K-12), one UniProt release (\texttt{2026\_02}), five coarse EC level-2 classes, one cohort seed, and 66 Test proteins per split. These constraints are part of the claim boundary itself, not caveats to be explained away.%
+  }
+\end{hccaveat}
+
+\hcbipair{%
+类别不平衡使一些子组低于预先规定的支持数或隐私阈值；被抑制的子组表示证据不足，不表示效应为零。冻结的 MMseqs2 搜索只实现一种可操作的相似性定义，无法排除启发式搜索遗漏的关系，也无法审计队列之外的蛋白质。ESM-2 在本项目外完成预训练，pilot 蛋白或其近缘蛋白是否进入预训练语料仍不清楚~\cite{hermann2024pretraining}；下游划分干净，不能据此声称模型与预训练数据独立。%
+}{%
+Class imbalance pushes some subgroups below the prespecified support or privacy thresholds; a suppressed subgroup means insufficient evidence, not a zero effect. The frozen MMseqs2 search implements only one operational definition of similarity; it cannot exclude relationships missed by heuristic search, and it cannot audit proteins outside the cohort. ESM-2 was pretrained outside this project, and whether the pilot proteins or their close relatives entered the pretraining corpus remains unknown~\cite{hermann2024pretraining}; clean downstream splits do not justify claiming independence from pretraining data.%
+}
+
+\hcbipair{%
+评估只包含两个 ESM-2 checkpoint、一种 pooling、一种线性 probe、5 个简单经典基线和一个种子。尚无外部物种或独立抽样队列检验相同结论。原始含序列产物不公开发布，独立科学重放需在合法获取来源数据后重新生成。投稿前要求的干净检出独立复现已由审查人 \texttt{urntt} 完成并公开记录（GitHub Issue~\#7）；投稿版本的永久归档与 DOI（\texttt{10.5281/zenodo.22164608}）也已建立。%
+}{%
+The evaluation contains only two ESM-2 checkpoints, one pooling scheme, one linear probe, five simple classical baselines, and one seed. No external organism or independently sampled cohort has tested the same conclusions. Raw sequence-bearing artifacts are not published, so an independent scientific replay requires lawful source regeneration. The independent reproduction from a clean checkout required before submission has been completed by reviewer \texttt{urntt} and publicly recorded (GitHub Issue~\#7); permanent archival and a DOI for the submission version (\texttt{10.5281/zenodo.22164608}) are also in place.%
+}
+
+\hcsecbi{结论}{Conclusion}
+\label{sec:conclusion}
+
+\hcbipair{%
+ProteinSplitAudit 把相似性感知蛋白质评估中的决定留给审阅者检查。来源抓取、候选规则、图语义、划分验证、仅训练集拟合、测试集授权、重放和公开聚合过滤由一条证据链相连。\textit{大肠杆菌} K-12 pilot 说明这条链可以运行并复现，也保留了重放失败的处理记录。它的规模有限。本文能支持的是一套检查评估 lineage 的软件方法，而不是通用 benchmark 结论。%
+}{%
+ProteinSplitAudit leaves the decisions in similarity-aware protein evaluation open for reviewers to inspect. Source capture, candidate rules, graph semantics, split validation, Train-only fitting, Test authorization, replay, and public aggregate filtering are joined into one evidence chain. The \textit{E.~coli} K-12 pilot shows that the chain can be executed and reproduced, including the handling of failed replay identities. Its scale is limited. The defensible result is a software method for inspecting evaluation lineage, not a universal benchmark conclusion, and the pilot is not offered as a representative enzyme benchmark.%
+}
+
+\hcsecbi{声明}{Declarations}
+\label{sec:declarations}
+
+\hcparbi{作者与通讯}{Author and Correspondence}
+\hcbipair{%
+陈佳杰（Aria Chen，本名 Jiajie Chen），独立研究者，中国浙江杭州。电子邮箱：\hcemail{ariakage233@gmail.com}。ORCID：\hcorcidfull{0009-0001-6214-219X}。%
+}{%
+Aria Chen (legal name: Jiajie Chen), Independent Researcher, Hangzhou, Zhejiang, China. Email: \hcemail{ariakage233@gmail.com}. ORCID: \hcorcidfull{0009-0001-6214-219X}.%
+}
+
+\hcparbi{经费}{Funding}
+\hcbipair{%
+本研究未获得科研经费资助。项目在“智极松 Minicamp2026”黑客松期间得到了部分完善，获 AI+生命科学赛道冠军，奖励为面值 500 元的京东 E 卡；该奖励是竞赛奖品，不构成科研资助。%
+}{%
+This work received no research funding; the project was partially refined during the Zhijisong Minicamp2026 hackathon, where it won the AI+Life Science track (prize: a 500-CNY JD.com E-card, a competition award rather than research funding).%
+}
+
+\hcparbi{利益冲突与伦理声明}{Competing Interests and Ethics}
+\hcbipair{%
+作者声明没有利益冲突。本研究是仅使用公开数据库的计算研究，不涉及人体或动物实验，也不开展湿实验。%
+}{%
+The author declares no competing interests. This is a computational study using public databases only; it involves no human or animal subjects and no wet-lab experiments.%
+}
+
+\hcparbi{作者贡献}{Author Contributions}
+\hcbipair{%
+陈佳杰为本文唯一作者，按 CRediT 分类承担全部工作：概念化（Conceptualization）、方法学（Methodology）、软件（Software）、验证（Validation）、形式分析（Formal analysis）、初稿写作（Writing, original draft）、审阅与编辑（Writing, review \& editing）、可视化（Visualization）、项目管理（Project administration）。AI 工具的参与范围与约束见下文说明。%
+}{%
+Aria Chen (legal name: Jiajie Chen) is the sole author of this paper and performed all work under the CRediT taxonomy: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing (original draft), Writing (review \& editing), Visualization, and Project administration. The scope and constraints of AI-tool involvement are described below.%
+}
+
+\hcparbi{AI 使用说明}{AI-Use Disclosure}
+\hcbipair{%
+AI 编程助手（主要为软件开发阶段的 OpenAI Codex，以及后续 LaTeX 排版与稿件核查阶段的 AI 辅助工具）参与了软件开发、测试、仓库检查、排版和论文起草。作者确定了科研范围，批准了冻结协议与访问闸门，提供了永久审批记录，审阅了全部修改，并控制 commit 和 release。静态分析、离线测试、哈希、精确重放和人工审阅被用于检查生成内容。任何 AI 系统都未获准代替作者批准协议、冒充作者、增加测试集访问次数，或在没有明确授权时发布版本。作者已按 arXiv 政策复核上述披露。%
+}{%
+AI coding assistants (primarily OpenAI Codex during software development, along with AI assistance during LaTeX typesetting and manuscript verification) took part in software development, testing, repository checks, typesetting, and paper drafting. The author defined the research scope, approved frozen protocols and access gates, supplied permanent approval records, reviewed changes, and controlled commits and releases. Static analysis, offline tests, hashes, exact replay, and human review were used to check generated content. No AI system was ever authorized to approve protocols on the author's behalf, impersonate the author, add Test-set accesses, or release versions without explicit authorization. The author reviewed this statement against arXiv policy.%
+}
+
+\hcsecbistar{致谢}{Acknowledgements}
+\hcbipair{%
+本工作建立在若干公开项目之上：UniProt 提供经审阅的蛋白质注释~\cite{uniprot2025}，MMseqs2 提供序列搜索~\cite{steinegger2017mmseqs2}，ESM-2 提供蛋白质语言模型权重~\cite{lin2023esm2}，scikit-learn 提供经典模型实现~\cite{pedregosa2011scikit}，LaTeX 与 AkaTechReport 模板（\texttt{theme=apple}）承担排版。感谢这些项目的维护者，并感谢完成 GitHub Issue~\#7 独立干净检出复现的审查人（GitHub 用户 \texttt{urntt}）。稿件中所有数字来自仓库已冻结的发布产物，任何未被发布材料支持的表述均未写入正文。%
+}{%
+This work builds on several public projects: UniProt supplies reviewed protein annotation~\cite{uniprot2025}, MMseqs2 supplies sequence search~\cite{steinegger2017mmseqs2}, ESM-2 supplies protein language model weights~\cite{lin2023esm2}, scikit-learn supplies classical model implementations~\cite{pedregosa2011scikit}, and LaTeX with the AkaTechReport template (\texttt{theme=apple}) handles typesetting. The author thanks the maintainers of these projects and the independent reviewer (GitHub user \texttt{urntt}) who completed the clean-checkout reproduction recorded in GitHub Issue~\#7. Every number in the manuscript comes from the frozen release artifacts of the repository, and no statement unsupported by published material was written into the text.%
+}
+
+%% Automatically generated Author ORCID Directory Card
+\makeorcidlist
+
+%% Reproducibility & Artifact Specification Card (Apple Stage Black block)
+\begin{hcenvcard}[\hcbisep{软件与可复现性规格}{Software \& Reproducibility Spec}]
+  \hcenvrow{\hcbi{软件包与版本}{Package}}{protein-split-audit v0.7.0 (\texttt{psaudit})}
+  \hcenvrow{\hcbi{运行环境}{Runtime}}{Python 3.12 \textperiodcentered\ \texttt{uv.lock} (176 pkgs)}
+  \hcenvrow{\hcbi{外部依赖}{External}}{MMseqs2 \texttt{18-8cc5c} \textperiodcentered\ ESM-2 35M/150M}
+  \hcenvrow{\hcbi{核验状态}{Verification}}{837 tests \textperiodcentered\ 132 checks \textperiodcentered\ Issue \#7}
+  \hcenvrow{\hcbi{永久归档}{Archive}}{Zenodo \texttt{10.5281/zenodo.22164608}}
+\end{hcenvcard}

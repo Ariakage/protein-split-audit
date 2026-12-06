@@ -1,6 +1,6 @@
 # ProteinSplitAudit: A Protocol-Driven Framework for Auditable Similarity-Aware Evaluation of Protein Classifiers
 
-**Authors:** Aria Chen (corresponding author), Hangzhou No.11 High School, Hangzhou, China. Email: ariakage233@gmail.com. ORCID: 0009-0001-6214-219X.
+**Authors:** Aria Chen (corresponding author), Independent Researcher, Hangzhou, China. Email: ariakage233@gmail.com. ORCID: 0009-0001-6214-219X.
 
 ## Abstract
 
@@ -30,7 +30,7 @@ The split stage creates one sequence-stratified Random control and grouped split
 
 The evaluation stages enforce Train-only preprocessing and fitting. Classical baselines and frozen ESM-2 representations [@lin2023esm2] use fixed configurations and label order. Because downstream splitting alone cannot establish independence from protein-language-model pretraining [@hermann2024pretraining], the framework records that uncertainty rather than treating it as resolved.
 
-The real Test path is capability-gated. An attestation binds a clean execution commit, the lockfile, input hashes, the method matrix, allowed session names, the session count, and permanent maintainer approval. Predictions are sealed before Test labels are joined in memory. Formal execution cannot resume a partial matrix or add a session. Publication admits only a fixed aggregate file set and rejects record identifiers, sequences, private paths, and secrets.
+The real Test path is capability-gated. An attestation binds a clean execution commit, the lockfile, input hashes, the method matrix, allowed session names, the session count, and permanent maintainer approval. Predictions are sealed before Test labels are joined in memory. Formal execution cannot resume a partial matrix or add a session. From v0.2.0 onward, publication admits only a fixed aggregate file set and rejects record identifiers, sequences, private paths, and secrets (the sole historical exception is a quarantined, sequence-free v0.1.0 alias audit archived at `results/released/v0.1.0/legacy/pilot.deduplication.json`).
 
 ### Bounded pilot demonstration
 
@@ -40,9 +40,9 @@ The frozen pilot uses UniProtKB/Swiss-Prot release 2026_02 and taxonomy ID 83333
 
 The package targets Python 3.12 and uses a checked-in `uv.lock` lockfile (176 resolved packages). Continuous integration on every push and tag checks the lock, formatting, static types, 837 unit and integration tests, a tracked-artifact policy, the package build, and an isolated wheel smoke test. Network access is denied inside the test process; HTTP tests use mocked transports, and default CI does not execute UniProt, MMseqs2, or ESM-2.
 
-Determinism is exercised by `psaudit demo run`, an access-independent synthetic path that generates 90 protein-like records, constructs 45 strict components, creates Random and Cluster30 splits, extracts amino-acid composition, fits a Train-only logistic model, evaluates synthetic Test rows, and writes three aggregate files. Two runs in new directories are byte-identical; an independent reviewer on a different architecture reproduced the same artifact hashes (see below). Every numerical statement in the companion manuscript was cross-checked against the frozen release artifacts by a verification script (47 matching checks), with the manuscript source hashes registered in an attestation record.
+Determinism is exercised by `psaudit demo run`, an access-independent synthetic path that generates 90 protein-like records, constructs 45 strict components, creates Random and Cluster30 splits, extracts amino-acid composition, fits a Train-only logistic model, evaluates synthetic Test rows, and writes three aggregate files. Two runs in new directories are byte-identical; an independent reviewer on a different architecture reproduced the same artifact hashes (see below). Every numerical statement, table cell, and figure interval in the companion manuscript was parsed directly from the LaTeX sources and cross-checked against the frozen release artifacts by a verification script (132 matching checks), with the manuscript source hashes registered in an attestation record.
 
-The project also preserves negative evidence. A replay gate detected a session-identity defect in the first formal Test session; the failed replay and its incident report remain visible in the repository and cannot be silently replaced by a successful rerun.
+The project also preserves negative evidence. Comparing the initial two formal Test sessions (`run-a` and `run-b`) caught a session-identity defect in derived cache and fitted-artifact identity (36 deterministic mismatches despite zero prediction, metric, or bootstrap disagreements) and blocked aggregate creation. Per the repository's privacy boundary, the raw failed replay artifacts, access ledgers, and incident report remain preserved locally (gitignored), while their SHA-256 digests and narrative audit summaries are permanently committed in the repository (`docs/protocols/v0.5.0-frozen-test-evaluation.md` and `docs/releases/v0.5.0.md`) and cannot be silently replaced by a successful rerun.
 
 An independent reproduction from a clean checkout of tag v0.7.0 was completed by a reviewer other than the primary implementation operator (GitHub user urntt); the public record (GitHub issue #7) reports the environment, every command with exit status, 837 passing tests, two byte-identical demo runs whose artifact hashes match the maintainer's archived container run, the CI run for the same commit, and a statement of no deviations.
 
@@ -54,14 +54,14 @@ An independent reproduction from a clean checkout of tag v0.7.0 was completed by
 
 **Additional system requirements:** The `uv` package manager installs the exact locked environment; no separate Python installation is required. The offline synthetic demonstration needs no external tools and no network access. Replaying the frozen pilot additionally requires MMseqs2 `18-8cc5c` and ESM-2 weights, which are documented separately and are not required to install or exercise the software.
 
-**Dependencies:** biopython, httpx, joblib, matplotlib, numpy, pandas, psutil, pyarrow, pydantic, pyyaml, rich, scikit-learn, scipy, tqdm, typer (core); PyTorch and fair-esm only for the optional ESM embedding extra. All versions are pinned in `uv.lock`.
+**Dependencies:** biopython, httpx, joblib, matplotlib, numpy, pandas, psutil, pyarrow, pydantic, pyyaml, rich, scikit-learn, scipy, tqdm, typer (core); accelerate, huggingface-hub, safetensors, torch, and transformers only for the optional `esm` embedding extra. All versions are pinned in `uv.lock`.
 
 **List of contributors:** Aria Chen (sole author).
 
 **Software location:**
 
 - **Archive:** Zenodo record 22164608, DOI 10.5281/zenodo.22164608 (v0.7.0, bound to the GitHub tag `v0.7.0`), Apache-2.0, published 2026-08-29 [@proteinsplitaudit].
-- **Code repository:** https://github.com/ariakage/protein-split-audit (Apache-2.0; original documentation CC-BY-4.0).
+- **Code repository:** https://github.com/Ariakage/protein-split-audit (Apache-2.0; original documentation CC-BY-4.0).
 - **Documentation:** In-repository documentation (`docs/`) including a tutorial, the independent-reproduction protocol, and the reproducibility guide; the CLI exposes `psaudit --help` at every level.
 
 **Language:** English.

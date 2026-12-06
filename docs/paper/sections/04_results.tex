@@ -1,0 +1,124 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% sections/04_results.tex -- Frozen Pilot Results, Tables, Plots & Replay
+%% =============================================================================
+\hcsecbi{结果}{Results}
+\label{sec:results}
+
+\hcsubsecbi{边界明确的 Pilot 队列}{The Bounded Pilot Cohort}
+\label{sec:results:cohort}
+
+\hcbipair{%
+来源查询返回 2{,}632 条记录。候选过滤与精确去重后保留 1{,}182 条；冻结队列有 442 条蛋白质。表~\ref{tab:cohort} 给出固定计数。EC~2.7 是最大类别（192 条），只看准确率会受类别分布影响，因此评估同时报告 balanced accuracy 和 Macro-F1\footnote{Macro-F1 是各类别 F1 分数的未加权平均，可以减轻类别不平衡对总体分数的影响。}。%
+}{%
+The source query returned 2,632 records. Candidate filtering and exact deduplication retained 1,182; the frozen cohort contains 442 proteins. Table~\ref{tab:cohort} gives the frozen counts. EC~2.7 is the largest class (192 proteins), so accuracy alone would be shaped by the class distribution; the evaluation therefore reports balanced accuracy and Macro-F1 together\footnote{Macro-F1 is the unweighted mean of per-class F1 scores, reducing the influence of class imbalance on the overall score.}.%
+}
+
+\begin{table}[t]
+  \centering
+  \hcbicaption{%
+    Pilot 固定计数。评估标签顺序为 2.7、3.1、1.1、2.1、4.1；三个严格相似性图分别包含 437、427 与 398 个连通分量。%
+  }{%
+    Frozen pilot counts. The evaluation label order is 2.7, 3.1, 1.1, 2.1, 4.1; strict similarity graphs contain 437, 427, and 398 components at 70\%, 50\%, and 30\% identity.%
+  }
+  \label{tab:cohort}
+  \begin{hctable}
+    \begin{tabularx}{\linewidth}{@{}X c c c c c@{}}
+      \hctoprule
+      \hctablehead
+      \hcth{\hcbi{阶段或类别}{Stage / Class}} & \hcth{\hcbi{总数}{All}} & \hcth{2.7} & \hcth{3.1} & \hcth{1.1} & \hcth{2.1 / 4.1} \\
+      \hcmidrule
+      \hcbi{下载来源}{Downloaded source} & 2,632 & --- & --- & --- & --- \\
+      \hcaltrow
+      \hcbi{合格候选}{Accepted candidates} & 1,182 & --- & --- & --- & --- \\
+      \hcbestrow
+      \textbf{\hcbi{冻结队列}{Frozen cohort}} & \textbf{442} & \textbf{192} & \textbf{85} & \textbf{59} & \textbf{57 / 49} \\
+      \hcbi{训练/验证/测试}{Train / Val / Test} & 308/68/66 & --- & --- & --- & --- \\
+      \hcaltrow
+      \hcbi{测试支持数}{Test support} & 66 & 29 & 13 & 9 & 8 / 7 \\
+      \hcbottomrule
+    \end{tabularx}
+  \end{hctable}
+\end{table}
+
+\hcbipair{%
+队列在 70\%、50\% 与 30\% 阈值下分别形成 \hlblue{437}、\hlblue{427} 与 \hlblue{398} 个严格分量。三个聚类感知划分均没有分量跨界，也没有达到对应阈值的测试集到训练集违规对。随机划分审计发现 \hlpink{4} 个一致性不低于 30\% 的序列对，其中 \hlpink{2} 个不低于 50\%，没有序列对达到 70\%。这个随机对照本身的高一致性泄漏已经很少，不适合用来估计随机划分通常会把性能夸大多少。%
+}{%
+The cohort forms \hlblue{437}, \hlblue{427}, and \hlblue{398} strict components at the 70\%, 50\%, and 30\% thresholds respectively. None of the three cluster-aware splits contains a component crossing, and none contains a Test-to-Train pair reaching the matching threshold. The random-split audit found \hlpink{4} pairs with identity at least 30\%, of which \hlpink{2} reach at least 50\%, and none reaches 70\%. This random control already shows very little high-identity leakage and is not suitable for estimating how much random splitting usually inflates performance.%
+}
+
+\begin{table*}[t]
+  \centering
+  \hcbicaption{%
+    冻结的测试集 Macro-F1 点估计（每个划分 66 条测试序列；C70、C50、C30 表示三个聚类感知划分）。最右列给出 $\text{Random} - \text{C30}$ 差值及 95\% 冻结分量 bootstrap 区间；全部 21 个区间均包含零。%
+  }{%
+    Frozen Test Macro-F1 point estimates ($n = 66$ Test proteins per split; C70, C50, and C30 denote the three cluster-aware splits). The rightmost column reports the $\text{Random} - \text{C30}$ difference and its 95\% frozen component-bootstrap interval; all 21 prespecified intervals include zero.%
+  }
+  \label{tab:macro-f1}
+  \begin{hctable}
+    \begin{tabularx}{\textwidth}{@{}X c c c c c c@{}}
+      \hctoprule
+      \hctablehead
+      \hcth{\hcbi{方法}{Method}} & \hcth{\hcbi{类别}{Family}} & \hcth{Random} & \hcth{C70} & \hcth{C50} & \hcth{C30} & \hcth{$\Delta(\text{R}-\text{C30})$ [95\% CI]} \\
+      \hcmidrule
+      \hcbi{多数类}{Majority} & \hcbadge{Baseline} & 0.122 & 0.122 & 0.122 & 0.122 & $0.000$ [$-0.034, +0.033$] \\
+      \hcaltrow
+      \hcbi{长度逻辑回归}{Length logistic} & \hcbadge{Classical} & 0.171 & 0.142 & 0.148 & 0.189 & $-0.019$ [$-0.148, +0.116$] \\
+      \hcbi{AAC 逻辑回归}{AAC logistic} & \hcbadge{Classical} & 0.236 & 0.343 & 0.349 & 0.246 & $-0.009$ [$-0.147, +0.122$] \\
+      \hcaltrow
+      \hcbi{3-mer 逻辑回归}{3-mer logistic} & \hcbadge{Classical} & 0.358 & 0.418 & 0.389 & 0.389 & $-0.031$ [$-0.193, +0.144$] \\
+      \hcbi{最近同源}{Nearest homolog} & \hcbadge{Homology} & 0.369 & 0.462 & 0.543 & 0.307 & $+0.062$ [$-0.080, +0.199$] \\
+      \hcmidrule
+      \hcaltrow
+      \textbf{ESM-2 35M} & \hcpinkbadge{PLM Probe} & \textbf{0.797} & 0.735 & \textbf{0.860} & 0.713 & $+0.084$ [$-0.082, +0.261$] \\
+      \hcbestrow
+      \textbf{ESM-2 150M} & \hcpinkbadge{PLM Probe} & 0.784 & \textbf{0.807} & 0.844 & \textbf{0.780} & $+0.004$ [$-0.157, +0.182$] \\
+      \hcbottomrule
+    \end{tabularx}
+  \end{hctable}
+\end{table*}
+
+\hcsubsecbi{测试集评估与不确定性}{Test Evaluation and Uncertainty}
+\label{sec:results:evaluation}
+
+\hcbipair{%
+表~\ref{tab:macro-f1} 和图~\ref{fig:macro-f1} 汇总测试集 Macro-F1。ESM-2 线性 probe 在这个 pilot 中的点估计最高（C30 上 ESM-2 150M 为 \hlblue{0.780}，ESM-2 35M 为 \hlblue{0.713}），但测试集小且类别不均衡，不能据此给出通用排名。每个划分只有 66 条测试蛋白质，各类别支持数为 29、13、9、8 和 7。%
+}{%
+Table~\ref{tab:macro-f1} and Figure~\ref{fig:macro-f1} summarize Test Macro-F1. The ESM-2 linear probes have the highest point estimates in this pilot (\hlblue{0.780} for ESM-2 150M and \hlblue{0.713} for ESM-2 35M on C30), but the Test set is small and class-imbalanced, so no universal ranking can be drawn from them. Each split has only 66 Test proteins, with per-class supports of 29, 13, 9, 8, and 7.%
+}
+
+\input{figures/fig_macro_f1}
+
+\hcbipair{%
+不确定性计算以冻结的 Cluster30 发现分量为抽样单位，使用种子 2026 进行 2{,}000 次百分位 bootstrap\footnote{以完整分量为重抽样单位，同一分量内的近缘序列不会被拆到重抽样的两侧。}。21 个预先规定的“随机划分减聚类划分”Macro-F1 区间全部包含零。图~\ref{fig:gaps} 给出全部 21 条区间。现有证据没有显示更严格的聚类会单调降低模型分数，也没有显示某一种划分普遍更好。%
+}{%
+Uncertainty calculations use the frozen Cluster30 discovery components as the sampling unit and run 2,000 percentile bootstrap iterations with seed 2026\footnote{Using whole components as the resampling unit keeps close relatives within a component from being separated across resampled sides.}. All 21 prespecified Random-minus-cluster Macro-F1 intervals include zero; Figure~\ref{fig:gaps} plots every interval. The available evidence shows neither that stricter clustering monotonically lowers model scores nor that any one split is uniformly better.%
+}
+
+\input{figures/fig_gaps}
+
+\begin{hcpinkcard}[\hcbisep{核心审计发现：全含零区间的审慎解读}{Key Audit Finding: Zero-Spanning Intervals}]
+  \hcbipair{%
+    全部 \hlpink{21/21} 条差值区间包含零不能被解读为“随机划分没有问题”。该队列的随机对照本身观测到的高一致性跨界对极少（30\% 以上 4 对、50\% 以上 2 对、70\% 以上 0 对），且每个划分仅 66 条测试蛋白限制了统计功效。%
+  }{%
+    Having all \hlpink{21/21} difference intervals include zero must not be read as ``random splitting is harmless.'' This pilot's random control already exhibits minimal high-identity leakage (4 pairs at $\ge 30\%$, 2 at $\ge 50\%$, 0 at $\ge 70\%$), and $n = 66$ Test proteins per split restricts statistical power.%
+  }
+\end{hcpinkcard}
+
+\hcneedspace[10\baselineskip]
+\begin{hcnote}[\hcbisep{抽样单元与小子组抑制规则}{Bootstrap Unit \& Small-Stratum Suppression}]
+  \hcbipair{%
+    后测试分析在 \texttt{v0.6.0} 中冻结执行，以 Cluster30 发现分量为重抽样单元（种子 2026，2{,}000 次迭代）。低于预设支持数（$< 20$ 条序列）或分量数（$< 10$ 个分量）的子组按冻结隐私与稳健性规则予以抑制；被抑制表示证据不足，不表示效应为零。%
+  }{%
+    Post-test analysis runs frozen in \texttt{v0.6.0} with Cluster30 discovery components as the resampling unit (seed 2026, 2,000 iterations). Strata falling below prespecified support ($< 20$ sequences) or component ($< 10$ components) thresholds are suppressed under frozen rules; suppression indicates insufficient evidence, not a zero effect.%
+  }
+\end{hcnote}
+
+\hcsubsecbi{重放与协议修订记录}{Replay and Protocol Revision Records}
+\label{sec:results:replay}
+
+\hcbipair{%
+早期重放比较初始两次正式测试会话（\texttt{run-a} 与 \texttt{run-b}）时发现，会话身份进入了派生缓存与拟合产物身份（36 处确定性身份不一致，预测、指标与 bootstrap 结果无差异），聚合发布随之被阻断。随后的调试与修复仅使用合成 fixture，修复过程未访问真实测试集；待修订版 \texttt{r1} 获得维护者单独批准后，两次获批的替代测试会话在 \hlblue{430} 个确定性产物上完全一致。\texttt{v0.6.0} 的测试后分析也精确重放了全部 \hlblue{11} 个确定性文件（0 处不一致）。这些检查说明软件和指定环境可以重放，但不会扩大 pilot 的生物学适用范围。%
+}{%
+Comparing the initial two formal Test sessions (\texttt{run-a} and \texttt{run-b}) uncovered a defect in which session identity entered derived cache and fitted-artifact identity (36 deterministic mismatches with zero prediction, metric, or bootstrap differences), blocking aggregate creation. Debugging and fixing this defect used synthetic fixtures only, without accessing the real Test set during the fix; after protocol revision \texttt{r1} received separate maintainer approval, the two approved substitute Test sessions agreed on all \hlblue{430} deterministic artifacts. The \texttt{v0.6.0} post-test analysis also replayed all \hlblue{11} deterministic files exactly (0 mismatches). These checks show that the software and the specified environment can be replayed; they do not widen the biological scope of the pilot.%
+}

@@ -1,0 +1,110 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% sections/03_workflow.tex -- Twelve-Stage Audit Workflow, KPI Grid & Gate Alg
+%% =============================================================================
+\hcsecbi{工作流}{Workflow}
+\label{sec:workflow}
+
+\begin{figure*}[t]
+  \begin{hcmetricgrid}[4]
+    \hcmetriccard{blue}{database}{\hcifzh{冻结队列}\hcifen{Frozen Cohort}\hcifbi{冻结队列}}{442}{\hcifzh{5 类（2{,}632$\rightarrow$1{,}182）}\hcifen{5 EC-2 classes (2,632$\rightarrow$1,182)}\hcifbi{5 EC-2 类 (2,632$\rightarrow$1,182)}} &
+    \hcmetriccard{pink}{shield}{\hcifzh{分组跨界违规}\hcifen{Grouped Violations}\hcifbi{分组跨界违规}}{0}{\hcifzh{C70 / C50 / C30 零跨界}\hcifen{Zero across C70 / C50 / C30}\hcifbi{C70 / C50 / C30 零跨界}} &
+    \hcmetriccard{blue}{check}{\hcifzh{逐字节重放产物}\hcifen{Replayed Artifacts}\hcifbi{逐字节重放产物}}{430}{\hcifzh{v0.5.0 全一致 + 11 项 v0.6.0}\hcifen{v0.5.0 exact + 11 in v0.6.0}\hcifbi{v0.5.0 全一致 + 11 (v0.6)}} &
+    \hcmetriccard{pink}{chart}{\hcifzh{含零差值区间}\hcifen{Intervals Incl. Zero}\hcifbi{含零差值区间}}{21 / 21}{\hcifzh{2{,}000 次分量 bootstrap}\hcifen{2,000 component bootstraps}\hcifbi{2,000 次分量 bootstrap}}
+  \end{hcmetricgrid}
+  \hcbicaption{%
+    \textit{大肠杆菌} K-12 边界案例的核心可审计计数摘要（全部 132 项数值与图表坐标经 \texttt{scripts/\allowbreak verify\_\allowbreak manuscript\_\allowbreak numbers.py} 直接解析稿件并与不可变发布产物逐项核验）。%
+  }{%
+    Headline audit counts for the bounded \textit{E.~coli} K-12 pilot (all 132 reported figures, table entries, and plot intervals parsed from the manuscript and cross-checked against immutable release artifacts by \texttt{scripts/\allowbreak verify\_\allowbreak manuscript\_\allowbreak numbers.py}).%
+  }
+  \Description{Four side-by-side metric cards summarizing the bounded pilot: Frozen Cohort 442 proteins across 5 EC-2 classes, Grouped Violations 0 across C70/C50/C30, Replayed Artifacts 430 byte-identical in v0.5.0 plus 11 in v0.6.0, and 21 of 21 Random-minus-cluster intervals including zero.}
+  \label{fig:kpi-summary}
+\end{figure*}
+
+\input{figures/fig_workflow}
+
+\hcbipair{%
+图~\ref{fig:kpi-summary} 汇总了边界案例的核心审计指标，图~\ref{fig:workflow} 给出工作流全貌：十二个确定性阶段按顺序连接，每个阶段的输入哈希都写进 manifest，测试标签只在第 10 阶段闸门授权之后才与封存预测连接。%
+}{%
+Figure~\ref{fig:kpi-summary} summarizes the headline audit counts of the bounded pilot, and Figure~\ref{fig:workflow} gives the full workflow architecture: twelve deterministic stages connected in order, with the input hash of every stage written into manifests and Test labels joined to sealed predictions only after the Stage~10 gate authorizes access.%
+}
+
+\hcsubsecbi{来源下载与候选构建}{Source Download and Candidate Construction}
+\label{sec:workflow:source}
+
+\hcbipair{%
+Pilot 使用 UniProtKB/Swiss-Prot \texttt{2026\_02} 版~\cite{uniprot2025}。查询选择 taxonomy ID 83333\footnote{83333 是 \textit{Escherichia coli} K-12 参考株在 UniProt 分类体系中的编号。}中经审阅（reviewed）、非片段（non-fragment）且带 EC 注释的酶条目。下载程序跟随 UniProt 分页，将 TSV 合并为规范化内容，只对瞬时错误进行有限重试，并保存响应头白名单。Manifest 记录人类可读查询、规范请求、UniProt 发布信息、页数与记录数、软件状态、lockfile 哈希和规范化内容哈希。%
+}{%
+The pilot uses UniProtKB/Swiss-Prot release \texttt{2026\_02}~\cite{uniprot2025}. The query selects reviewed, non-fragment enzyme entries with EC annotations from taxonomy ID~83333\footnote{83333 is the identifier of the \textit{Escherichia coli} K-12 reference strain in the UniProt taxonomy.}. The downloader follows UniProt pagination, merges TSV pages into normalized content, retries only transient errors a bounded number of times, and stores a response-header allowlist. The manifest records the human-readable query, the canonical request, UniProt release information, page and record counts, software state, the lockfile hash, and the normalized-content hash.%
+}
+
+\hcbipair{%
+候选构建先去除序列两端空白并转成大写，只接受 20 种标准氨基酸和 50 至 1{,}000 个残基的长度。EC 字段必须只有一个由四级整数组成的注释，前两级作为目标标签。对于序列和目标标签都相同的记录，字典序最小的 accession 是规范记录，其余 accession 写入别名审计。若目标标签不同，整组完全相同序列从候选集中删除，注释分歧保留在单独的审计材料中。%
+}{%
+Candidate construction trims flanking whitespace from sequences and uppercases them, accepting only the 20 standard amino acids and lengths from 50 to 1,000 residues. The EC field must contain exactly one annotation of four integer levels, whose first two levels form the target label. For records sharing both sequence and target label, the lexicographically smallest accession is the canonical record and the others are written to an alias audit. If target labels conflict, the whole exact-sequence group is removed from the candidate set, and the annotation disagreement is kept in separate audit material.%
+}
+
+\hcsubsecbi{队列选择与相似性分量}{Cohort Selection and Similarity Components}
+\label{sec:workflow:cohort}
+
+\hcbipair{%
+队列规则在模型结果产生前写定。合格类别至少有 40 条候选序列和 10 个 Cluster30 发现组。流程必须选择恰好 5 个类别，每类上限 250 条，随机种子为 42。若不足 5 类，命令直接失败，不会自动退回较小的研究设计。%
+}{%
+Cohort rules were written down before any model result existed. An eligible class has at least 40 candidate sequences and 10 Cluster30 discovery groups. The pipeline must select exactly 5 classes, cap each at 250 sequences, and use random seed 42; if fewer than 5 classes qualify, the command fails outright instead of falling back to a smaller study design.%
+}
+
+\hcbipair{%
+MMseqs2 \texttt{18-8cc5c}~\cite{steinegger2017mmseqs2} 使用下列冻结设置：最低覆盖率 0.80、覆盖模式 0、E-value 0.001、敏感度 7.5、比对模式 3、8 个线程。序列对输出先规范化，再按定义~\ref{def:strict-graph} 构图。每个分量的标识符来自成员精确序列哈希的排序结果，因此输入次序和代表序列的选择不会改变分量身份。%
+}{%
+MMseqs2 \texttt{18-8cc5c}~\cite{steinegger2017mmseqs2} runs with the following frozen settings: minimum coverage 0.80, coverage mode 0, E-value 0.001, sensitivity 7.5, alignment mode 3, and 8 threads. Pair output is normalized before graph construction under Definition~\ref{def:strict-graph}. Each component identifier is derived from the sorted exact-sequence hashes of its members, so input order and the choice of representative sequence cannot change component identity.%
+}
+
+\hcbipair{%
+流程在 70\%、50\% 与 30\% 一致性阈值构图。三个划分必须满足定理~\ref{thm:nesting} 的嵌套关系：较严格阈值下的每个分量，都完整属于下一个较宽松阈值的某个分量。分配器以完整分量为单位，同时保证每个类别都出现在训练、验证和测试分区中，并满足冻结的比例容差（目标比例 70/15/15）。相同类别计数的随机划分作为对照。%
+}{%
+Graphs are built at the 70\%, 50\%, and 30\% identity thresholds. The three splits must nest per Theorem~\ref{thm:nesting}: every component at the stricter threshold lies entirely inside one component at the next looser threshold. The allocator moves whole components and guarantees that every class appears in the Train, Validation, and Test partitions within frozen ratio tolerances (70/15/15 target). A random split with identical class counts serves as the control.%
+}
+
+\hcsubsecbi{边界审计}{Boundary Audit}
+\label{sec:workflow:audit}
+
+\hcbipair{%
+构建与审计是两个独立步骤。每个划分都把测试序列作为 query，在只含训练序列的数据库中按冻结的 MMseqs2 设置搜索。审计报告观测命中，以及达到 30\%、50\% 和 70\% 一致性的数量。如果某个分量跨过对应的分组划分边界，或审计发现达到对应阈值的测试集到训练集序列对，划分即失败。因此，零违规表示在这套判定条件下没有观测到违规对，不表示两个分区没有演化关系。%
+}{%
+Construction and audit are two separate steps. For every split, Test sequences are used as queries against a database containing only Train sequences, under the frozen MMseqs2 settings. The audit reports observed hits and the counts reaching 30\%, 50\%, and 70\% identity. A split fails if a component crosses the corresponding grouped-split boundary or if the audit finds a Test-to-Train pair reaching the matching threshold. Zero violations therefore mean that no violating pair was observed under this predicate, not that the two partitions share no evolutionary relationship.%
+}
+
+\hcsubsecbi{基线方法与测试集闸门}{Baselines and the Test-Set Gate}
+\label{sec:workflow:gate}
+
+\hcbipair{%
+评估矩阵含 7 个固定方法：多数类；序列长度、氨基酸组成（amino-acid composition）和完整 3-mer 相对频率配合逻辑回归；最近训练同源序列；冻结的 ESM-2 35M 和 150M 表征配合线性 probe~\cite{lin2023esm2}。逻辑回归由 scikit-learn~\cite{pedregosa2011scikit} 实现，类别权重和参数固定。长度、氨基酸组成与 ESM 表征使用仅在训练集拟合的缩放器。3-mer 词表包含按固定顺序排列的全部 8{,}000 个组合，不使用缩放器。ESM-2 表征是最后一层残基 token 的均值，不包括特殊 token，模型权重不参与训练。%
+}{%
+The evaluation matrix contains 7 fixed methods: majority class; sequence length, amino-acid composition, and full 3-mer relative frequencies each paired with logistic regression; the nearest Train homolog; and frozen ESM-2 35M and 150M representations paired with linear probes~\cite{lin2023esm2}. Logistic regression comes from scikit-learn~\cite{pedregosa2011scikit} with fixed class weights and parameters. Length, composition, and ESM features use scalers fitted on Train only; the 3-mer vocabulary lists all 8,000 combinations in fixed order without a scaler. ESM-2 representations are the mean over last-layer residue tokens, excluding special tokens, and the model weights are not trained.%
+}
+
+\hcbipair{%
+真实测试路径要求一份机器可读 attestation（算法~\ref{alg:gate}）。它绑定干净的 generation commit、依赖锁、输入、方法矩阵、两个允许的会话名和维护者永久审批链接。预测完成后，程序才把测试标签载入内存。会话一旦消费，即使运行失败也不能恢复额度。重放逐字节比较确定性产物；不一致会阻止发布，后续修复必须先经过前瞻性的协议修订，失败的旧尝试仍留在审计记录中。%
+}{%
+The real Test path requires a machine-readable attestation (Algorithm~\ref{alg:gate}). It binds a clean generation commit, the dependency lock, inputs, the method matrix, the two permitted session names, and the maintainer's permanent approval link. Test labels are loaded into memory only after predictions are complete. Once a session is consumed, its quota cannot be restored even if the run fails. Replay compares deterministic artifacts byte by byte; a mismatch blocks publication, and any later fix must first pass a forward-looking protocol revision while failed earlier attempts remain in the audit record.%
+}
+
+\begin{hcalgorithm}[\hcbisep{受控测试集访问闸门与重放协议}{Capability-Gated Test Access \& Replay Protocol}]{unbreakable, label=alg:gate}
+  \Require Attestation $\mathcal{A}$ (commit, lock, inputs, 7 methods, 2 sessions, approval), ledger $\mathcal{L}$
+  \Ensure Sealed Test metrics and replay status $\in \{\textsc{Pass}, \textsc{Block}\}$
+  \State Verify clean Git tree, \texttt{uv.lock} SHA-256, and parent input hashes against $\mathcal{A}$
+  \State Verify session name $s \in \mathcal{A}.\text{sessions}$ is unused in $\mathcal{L}$; atomically consume $s$
+  \For{each split $\pi \in \{\text{Random}, \text{C70}, \text{C50}, \text{C30}\}$ and method $m \in \mathcal{A}.\text{methods}$}
+    \State Fit preprocessing and classifier $m$ strictly on $\pi_{\text{Train}}$
+    \State Compute and seal Test predictions $\hat{\mathbf{y}}_{m,\pi}$ with SHA-256 manifest
+    \State Join sealed $\hat{\mathbf{y}}_{m,\pi}$ with $\pi_{\text{Test}}$ labels in memory; emit aggregate metrics
+  \EndFor
+  \If{both permitted sessions $(\text{run-a}, \text{run-b})$ are complete}
+    \State Compare all deterministic content artifacts byte-for-byte
+    \If{mismatch count $= 0$}
+      \State \Return \textsc{Pass} \Comment{allow aggregate release}
+    \Else
+      \State \Return \textsc{Block} \Comment{log incident; revise prospectively}
+    \EndIf
+  \EndIf
+\end{hcalgorithm}

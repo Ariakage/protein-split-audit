@@ -1,0 +1,92 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% main.tex -- ProteinSplitAudit Methods Paper (Single-Source: en | zh | bilingual)
+%% Template: AkaTechReport (https://github.com/Ariakage/tech-report-template)
+%% Default:  theme=apple, lang=en  -> make  (pure pdfLaTeX, Type 1, arXiv-safe)
+%% Chinese / Bilingual: switch lang=zh or lang=bilingual -> make xelatex
+%% =============================================================================
+\documentclass[sigconf, nonacm]{acmart}
+
+%% One-click theme & language switching (zero edits required in sections/*.tex):
+%%   theme=apple (alias cupertino) | akatechreport | claude | ocean | sage | lavender | mono
+%%   lang=en | zh | bilingual
+%%   biorder=zh-en | en-zh
+%%   cjkfont=fandol | mac | windows | ubuntu | none
+\usepackage[theme=apple, lang=en]{style/healthcard}
+
+%% -----------------------------------------------------------------------------
+%% Logo Slots (Page 1 Dual 18pt Logos + Inner-Page 10pt Monochrome Mini Logo)
+%% -----------------------------------------------------------------------------
+\input{figures/logos}
+\projectlogo{\psauditprojectlogo}
+\orglogo{\psauditorglogo}
+\headerlogo{\psauditheaderlogo}
+
+%% -----------------------------------------------------------------------------
+%% Multilingual & PDF/XMP Metadata Configuration
+%% -----------------------------------------------------------------------------
+\hcsetup{
+  reportlabel={\hcbisep{方法学预印本}{Methods Preprint}},
+  reportbadge={v0.7.0 \textperiodcentered\ \hcbi{预印本草稿}{Preprint Draft}},
+  reportdate={2026-08-30},
+  titlezh={ProteinSplitAudit：面向蛋白质分类器相似性感知评估的协议驱动可审计工作流},
+  subtitlezh={从来源字节到公开聚合的哈希链接证据链与大肠杆菌 K-12 边界案例研究},
+  shorttitle={ProteinSplitAudit: Auditable Similarity-Aware Evaluation},
+  shorttitlezh={ProteinSplitAudit：相似性感知蛋白质评估可审计工作流},
+  shortauthors={Aria Chen},
+  shortauthorszh={陈佳杰 (Aria Chen)},
+  keywordszh={蛋白质分类, 序列相似性, 数据泄漏, 审计轨迹, 可复现评估},
+  keywords={Protein Classification, Sequence Similarity, Data Leakage, Audit Trail, Reproducible Evaluation},
+  venue={Preprint Draft (Target: arXiv q-bio.QM)},
+  publisher={Independent Researcher},
+  version={v0.7.0},
+  doi={10.5281/zenodo.22164608},
+  url={https://github.com/Ariakage/protein-split-audit},
+  license={Apache-2.0 / CC-BY-4.0},
+  licenseurl={https://creativecommons.org/licenses/by/4.0/},
+  subject={Methods paper describing ProteinSplitAudit, a protocol-driven hash-linked workflow for auditable similarity-aware evaluation of protein classifiers, demonstrated on a bounded 442-enzyme E. coli K-12 pilot.}
+}
+
+\title{ProteinSplitAudit: A Protocol-Driven Workflow for Auditable Similarity-Aware Evaluation of Protein Classifiers}
+\subtitle{A Hash-Linked Evidence Chain from Source Bytes to Public Aggregates with a Bounded \textit{E.~coli} K-12 Pilot}
+
+%% Author, Affiliation, Notes & Correspondence
+\hcauthor[1,*]{\hcbi{陈佳杰}{Aria Chen}}{0009-0001-6214-219X}
+\hcaffiliation[1]{\hcbisep{独立研究者，中国浙江杭州}{Independent Researcher, Hangzhou, Zhejiang, China}}
+\hcauthornote{\textsuperscript{*}\hcbisep{通讯作者（本名 Jiajie Chen）}{Corresponding author (legal name: Jiajie Chen)}}
+\hccorrespondence{\hcemail{ariakage233@gmail.com}}
+
+%% Resource Metadata Pills (Pill #1 renders as Apple Action Blue CTA capsule)
+\hcmetabi{代码}{Code}{\hcghlink{Ariakage/protein-split-audit}}
+\hcdoibi[归档]{Archive}{10.5281/zenodo.22164608}
+\hcmetabi{复现}{Verification}{\href{https://github.com/Ariakage/protein-split-audit/issues/7}{Issue \#7 (v0.7.0)}}
+\hcmetabi{许可}{License}{\href{https://creativecommons.org/licenses/by/4.0/}{Apache-2.0 / CC-BY-4.0}}
+
+%% -----------------------------------------------------------------------------
+%% Document Body
+%% -----------------------------------------------------------------------------
+\begin{document}
+
+%% Abstracts placed BEFORE \maketitle render inside the Header Card
+\begin{abstractzh}
+\input{sections/00_abstract_zh}
+\end{abstractzh}
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_design}
+\input{sections/03_workflow}
+\input{sections/04_results}
+\input{sections/05_reproducibility}
+\input{sections/06_discussion_conclusion}
+
+%% Bibliography (TeX Live built-in ACM-Reference-Format; pbalance handles final-page balancing)
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{bib/references}
+
+\end{document}

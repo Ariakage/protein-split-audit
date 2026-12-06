@@ -1,0 +1,89 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% sections/05_reproducibility.tex -- Reproducibility, Demo, Verification & Audit
+%% =============================================================================
+\hcsecbi{可复现性与公开验证}{Reproducibility and Public Verification}
+\label{sec:reproducibility}
+
+\hcbipair{%
+ProteinSplitAudit 面向 Python~3.12，并检查纳入版本控制的 \texttt{uv.lock}（锁定 176 个包，含 175 个外部依赖与软件包自身）。自动测试覆盖配置验证、使用 mock HTTP transport 的下载分页与重试、候选过滤、确定性 Parquet 与 FASTA、连通分量、划分隔离、模型协议、授权闸门、重放身份、公开内容白名单和 wheel 安装（共 837 项测试）。默认 CI 不连接 UniProt，也不执行真实 MMseqs2 或 ESM-2 作业。%
+}{%
+ProteinSplitAudit targets Python~3.12 and checks the version-controlled \texttt{uv.lock} (176 pinned packages, comprising 175 external dependencies plus the package itself). Automated tests cover configuration validation, download pagination and retries with a mock HTTP transport, candidate filtering, deterministic Parquet and FASTA outputs, connected components, split isolation, model protocols, the authorization gate, replay identity, the public-content allowlist, and wheel installation (837 tests total). The default CI never connects to UniProt and runs no real MMseqs2 or ESM-2 jobs.%
+}
+
+\hcbipair{%
+代码清单~\ref{lst:demo} 中的命令无需受控蛋白质数据，也不连接网络，可公开检查软件主路径。该命令生成 90 条合成蛋白质样记录和 45 个成对分量，构建 Random 与 Cluster30 划分，提取氨基酸组成，拟合只使用训练集的逻辑回归，并写出 3 个聚合文件。在新目录中重复运行可得到逐字节相同的内容。这个 demo 检查软件行为，其指标不是科学结果。%
+}{%
+The command in Listing~\ref{lst:demo} needs no controlled protein data and no network access, letting anyone inspect the main software path in public. It generates 90 synthetic protein-like records and 45 paired components, builds Random and Cluster30 splits, extracts amino-acid composition, fits a logistic regression on Train only, and writes 3 aggregate files. Repeated runs in a fresh directory yield byte-identical content. The demo checks software behavior; its metrics are not scientific results.%
+}
+
+\begin{hccode}[\hcbisep{离线合成演示与稿件核验命令}{Offline Synthetic Demo \& Verification CLI}]{language=bash, hlblue={2,3}, hlpink={6,7,10}}{unbreakable, label=lst:demo}
+# 1. Offline demo (90 records, 45 components)
+uv run --locked psaudit demo run \
+  --output-dir results/runs/methods-demo
+
+# 2. Cross-check all 132 manuscript numbers
+uv run --locked python \
+  scripts/verify_manuscript_numbers.py
+
+# 3. Full offline test suite (837 tests)
+uv run --locked --extra esm pytest -v
+\end{hccode}
+
+\hcbipair{%
+本文报告的全部评估数字来自该仓库不可变的 \texttt{v0.6.0} 发布产物~\cite{proteinsplitaudit}。软件运行需求汇总于表~\ref{tab:requirements}。%
+}{%
+All evaluation numbers reported here come from the immutable \texttt{v0.6.0} release artifacts of the repository~\cite{proteinsplitaudit}. Runtime requirements are summarized in Table~\ref{tab:requirements}.%
+}
+
+\begin{table}[t]
+  \centering
+  \hcbicaption{%
+    软件需求。离线合成演示不连接网络，也不需要 MMseqs2 或 ESM-2 权重。%
+  }{%
+    Software requirements. The offline synthetic demo needs no network access and neither MMseqs2 nor ESM-2 weights.%
+  }
+  \label{tab:requirements}
+  \begin{hctable}
+    \begin{tabularx}{\linewidth}{@{}l X@{}}
+      \hctoprule
+      \hctablehead
+      \hcth{\hcbi{项目}{Item}} & \hcth{\hcbi{说明}{Detail}} \\
+      \hcmidrule
+      \hcbi{软件包}{Package} & \texttt{protein-split-audit}, CLI \texttt{psaudit} \\
+      \hcaltrow
+      Python & 3.12 (\texttt{>=3.12,<3.13}) \\
+      \hcbi{依赖管理}{Dependencies} & \texttt{uv}, pinned in tracked \texttt{uv.lock} \\
+      \hcaltrow
+      \hcbi{外部工具}{External tools} & MMseqs2 \texttt{18-8cc5c} (\hcbi{pilot 所需；demo 不需要}{pilot only; not demo}) \\
+      \hcbi{预训练权重}{Weights} & ESM-2 35M / 150M (\hcbi{基线所需；demo 不需要}{baselines; not demo}) \\
+      \hcaltrow
+      \hcbi{许可证}{Licenses} & \hcbi{软件 Apache-2.0；原创文档 CC BY 4.0}{Code Apache-2.0; docs CC BY 4.0} \\
+      \hcbottomrule
+    \end{tabularx}
+  \end{hctable}
+\end{table}
+
+\hcsubsecbi{数据可用性}{Data Availability}
+\label{sec:reproducibility:data}
+
+\hcbipair{%
+软件与全部公开产物发布于 \url{https://github.com/Ariakage/protein-split-audit}~\cite{proteinsplitaudit}：软件代码采用 Apache-2.0 许可证，项目原创文档采用 CC BY 4.0。UniProt 衍生序列数据遵循上游条款，仓库不再分发；自 \texttt{v0.2.0} 起，蛋白质序列、accession、embedding、拟合模型与逐行预测均不进入版本控制（唯一历史例外是已隔离保存的不含序列 \texttt{v0.1.0} 别名审计 \texttt{results/\allowbreak released/\allowbreak v0.1.0/\allowbreak legacy/\allowbreak pilot.deduplication.json}）。公开材料只包含计数、哈希、聚合指标和通过隐私检查的图，读者可用代码清单~\ref{lst:demo} 的合成命令检查软件主路径。本文评估数字来自仓库内不可变的 \texttt{v0.6.0} 发布产物。%
+}{%
+The software and all public artifacts are published at \url{https://github.com/Ariakage/protein-split-audit}~\cite{proteinsplitaudit}: code under Apache-2.0 and original project documentation under CC BY 4.0. UniProt-derived sequence data remain under upstream terms and are not redistributed; from \texttt{v0.2.0} onward, protein sequences, accessions, embeddings, fitted models, and per-row predictions never enter version control (the sole historical exception is the quarantined, sequence-free \texttt{v0.1.0} alias audit at \texttt{results/\allowbreak released/\allowbreak v0.1.0/\allowbreak legacy/\allowbreak pilot.deduplication.json}). Public material contains only counts, hashes, aggregate metrics, and privacy-checked figures, and readers can exercise the main software path with the synthetic command in Listing~\ref{lst:demo}. All evaluation numbers come from the immutable \texttt{v0.6.0} release artifacts in the repository.%
+}
+
+\hcsubsecbi{数字核验与投稿前清单记录}{Number Verification and Pre-Submission Record}
+\label{sec:reproducibility:verification}
+
+\hcbipair{%
+正文、摘要、表格与 PGFPlots 图表中的全部数字已由独立脚本 \texttt{scripts/\allowbreak verify\_\allowbreak manuscript\_\allowbreak numbers.py} 直接解析 \texttt{.tex} 源码并逐项对照 \texttt{results/\allowbreak released} 与 \texttt{data/\allowbreak manifests} 的冻结产物完成核验，共 \hlblue{132} 项对照全部一致；核验记录保存于 \texttt{docs/\allowbreak attestations/\allowbreak manuscript-\allowbreak number-\allowbreak verification.json}，其中同时登记了稿件源文件的 SHA-256。离线合成演示经实测生成 90 条合成记录与 45 个分量，写出 3 个聚合文件，与正文一致。%
+}{%
+Every number in the abstracts, body prose, tables, and PGFPlots figures has been parsed directly from the \texttt{.tex} sources and checked item by item against the frozen artifacts in \texttt{results/\allowbreak released} and \texttt{data/\allowbreak manifests} by the standalone script \texttt{scripts/\allowbreak verify\_\allowbreak manuscript\_\allowbreak numbers.py}; all \hlblue{132} checks agree. The verification record at \texttt{docs/\allowbreak attestations/\allowbreak manuscript-\allowbreak number-\allowbreak verification.json} also registers the SHA-256 hashes of the manuscript source files. The synthetic demo was run in practice and produced 90 synthetic records and 45 components across 3 aggregate files, matching the text.%
+}
+
+\hcbipair{%
+原投稿前清单共六项，均已完成并留有公开证据：（1）\textbf{选定目标平台}：已于 2026-08-30 选定 \textit{Journal of Open Research Software}（JORS）作为首个期刊投稿目标（稿件草稿位于 \texttt{paper/jors/}，登记于 \texttt{paper/readiness.yaml}），本单源 LaTeX 稿件作为 arXiv 预印本（分类 \texttt{q-bio.QM}，许可 CC BY 4.0）配套发布，JOSS 草稿保留待公开开发历史满六个月后再评估；（2）\textbf{AI 使用说明复核}：按 arXiv 政策复核第~\ref{sec:declarations} 节披露（披露 AI 参与、AI 不署名、人工审阅）；（3）\textbf{数字核验与稿件源哈希}：132 项对照一致并写入核验记录；（4）\textbf{外部数据集预注册}：暂不预注册，公开范围明确限定为单一物种示范，外部物种评估属未来工作；（5）\textbf{独立复现}：由主要实现者之外的审查人（GitHub 用户 \texttt{urntt}）从标签 \texttt{v0.7.0}（提交 \texttt{50b6ce08}）的干净检出完成并公开记录于 GitHub Issue~\#7，\texttt{uv.lock} 哈希一致，837 项测试通过，两次 demo 运行逐字节一致，三个产物哈希与已归档容器运行逐字节一致，并附同提交 CI 链接与无偏差声明；（6）\textbf{永久归档}：软件 \texttt{v0.7.0} 已于 2026-08-29 归档至 Zenodo（记录 22164608，DOI \texttt{10.5281/zenodo.22164608}，绑定标签 \texttt{v0.7.0}，许可 Apache-2.0）。%
+}{%
+All six items on the original pre-submission checklist are completed with public evidence on record: (1)~\textbf{Target venue}: the \textit{Journal of Open Research Software} (JORS) was selected on 2026-08-30 as the first journal submission venue (draft in \texttt{paper/jors/}, recorded in \texttt{paper/readiness.yaml}), with this single-source LaTeX manuscript serving as the companion arXiv preprint (\texttt{q-bio.QM}, CC BY 4.0) while the JOSS draft remains gated on JOSS's six-month public-history requirement; (2)~\textbf{AI-use review}: the disclosure in Section~\ref{sec:declarations} satisfies arXiv policy (AI assistance disclosed, no AI author, human review); (3)~\textbf{Number verification and source hashes}: 132 matching checks logged in the attestation record; (4)~\textbf{External dataset preregistration}: deferred, keeping public scope bounded to the single-species pilot while external cohorts remain future work; (5)~\textbf{Independent reproduction}: completed from a clean checkout of tag \texttt{v0.7.0} (commit \texttt{50b6ce08}) by an external reviewer (GitHub user \texttt{urntt}) and publicly documented in GitHub Issue~\#7, confirming matching \texttt{uv.lock} hash, 837 passing tests, two byte-identical demo runs whose three artifact hashes match the archived container run, the corresponding CI run, and zero deviations; and (6)~\textbf{Permanent archive}: software \texttt{v0.7.0} archived on Zenodo on 2026-08-29 (record 22164608, DOI \texttt{10.5281/zenodo.22164608}, bound to tag \texttt{v0.7.0}, Apache-2.0).%
+}

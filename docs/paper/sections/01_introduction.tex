@@ -1,0 +1,51 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% sections/01_introduction.tex -- Introduction (Single-Source EN/ZH/Bilingual)
+%% =============================================================================
+\hcsecbi{引言}{Introduction}
+\label{sec:introduction}
+
+\hcsubsecbi{研究背景与意义}{Background and Significance}
+\label{sec:introduction:background}
+
+\hcbipair{%
+蛋白质分类研究通常把序列集合分成训练集（Train）、验证集（Validation）和测试集（Test），最后报告测试集指标。这个常见流程留下了一个直接的问题：测试序列和参与拟合的蛋白质到底有多相似？如果同源蛋白或近重复序列跨过划分边界，模型可能只是在恢复家族关系，而没有解决原先设定的泛化问题。%
+}{%
+Protein classification studies usually divide a sequence collection into Train, Validation, and Test sets and report Test metrics at the end. This common routine leaves one direct question open: how similar are the Test sequences to the proteins that took part in fitting? If homologs or near-duplicates cross a split boundary, the model may only be recovering family relationships instead of solving the generalization problem it was set.%
+}
+
+\hcbipair{%
+这个问题在酶分类任务中表现得格外具体。EC 编号（Enzyme Commission number）\footnote{EC 编号按催化反应类型分四级，例如 2.7.1.1；本文的标签取前两级，例如 2.7 指转移酶中转移含磷基团的类别。}按催化反应层级组织，同源酶往往共享前两级编号。一旦近缘序列同时出现在训练与测试两侧，分类器学到的可能是家族内的保守模式，而不是跨家族的判别能力。论文里报告的测试分数因此会偏高，读者却很难从成品的指标表判断偏高多少。%
+}{%
+The problem is especially concrete in enzyme classification. EC numbers (Enzyme Commission numbers)\footnote{EC numbers have four levels organized by catalytic reaction type, for example 2.7.1.1. Labels in this paper use the first two levels; 2.7 denotes transferases transferring phosphorus-containing groups.} are organized by catalytic reaction level, and homologous enzymes often share their first two levels. Once close relatives appear on both sides of a split, a classifier may learn conserved within-family patterns rather than cross-family discrimination. Reported Test scores are therefore inflated, and readers can rarely tell by how much from a finished metric table.%
+}
+
+\hcsubsecbi{相关工作}{Related Work}
+\label{sec:introduction:related}
+
+\hcbipair{%
+同源性感知划分已有成熟研究。GraphPart 在保留带标签样本的同时构建同源性隔离的划分~\cite{teufel2023graphpart}。SpanSeq 将基于相似性的划分用于蛋白质、基因和基因组~\cite{ferrerflorensa2024spanseq}。DataSAIL 把生物医学数据的低泄漏划分写成带约束的分配问题~\cite{joeres2025datasail}。以 CD-HIT 为代表的序列聚类工具常被用来降低训练集冗余~\cite{fu2012cdhit}；ProteinSplitAudit 改用连通分量作为不可分割的分配单元，并把判定条件写进可审查的记录。%
+}{%
+Similarity-aware splitting has a mature literature. GraphPart builds homology-isolated splits while preserving labeled samples~\cite{teufel2023graphpart}. SpanSeq applies similarity-based splits to proteins, genes, and genomes~\cite{ferrerflorensa2024spanseq}. DataSAIL casts low-leakage splitting of biomedical data as a constrained assignment problem~\cite{joeres2025datasail}. Sequence clustering tools such as CD-HIT are often used to reduce training-set redundancy~\cite{fu2012cdhit}; ProteinSplitAudit instead uses connected components as indivisible allocation units and writes the decision predicate into a reviewable record.%
+}
+
+\hcbipair{%
+ProteinSplitAudit 不再提出一种通用划分算法。它处理的是划分前后那段常被省略的工程记录：使用了哪一份来源数据，候选行如何通过过滤，一条相似性边代表什么，连通分量（connected component）是否跨界，测试集访问在何时得到授权，以及重放是否生成相同的产物。这些记录决定了一个“相似性感知”声明能否被第三方审查。%
+}{%
+ProteinSplitAudit does not propose yet another general partitioning algorithm. It handles the engineering record that is often omitted before and after a split: which source release was used, how candidate rows passed filtering, what a similarity edge means, whether a connected component crosses a boundary, when Test access was authorized, and whether replay produces identical artifacts. This record decides whether a ``similarity-aware'' claim can be reviewed by a third party.%
+}
+
+\hcsubsecbi{版本化开发与本文结构}{Versioned Development and Paper Organization}
+\label{sec:introduction:structure}
+
+\hcbipair{%
+软件按照一系列冻结协议开发。每个版本增加一层功能，但不改写先前证据：\texttt{v0.2.0} 固定队列和划分；\texttt{v0.3.0} 与 \texttt{v0.4.0} 分别固定经典方法和 ESM-2 的验证集基线；\texttt{v0.5.0} 在带证明的双会话闸门下首次打开测试集；\texttt{v0.6.0} 不再执行推理，只对冻结结果开展预先规定的聚合分析；\texttt{v0.7.0} 汇集公开治理、独立复现与永久存档。%
+}{%
+The software was developed under a series of frozen protocols. Each version adds one layer of functionality without rewriting earlier evidence: \texttt{v0.2.0} froze the cohort and splits; \texttt{v0.3.0} and \texttt{v0.4.0} froze Validation baselines for the classical methods and for ESM-2 respectively; \texttt{v0.5.0} opened the Test set for the first time under an attested two-session gate; \texttt{v0.6.0} runs no inference and performs only prespecified aggregate analyses of the frozen results; and \texttt{v0.7.0} consolidates public governance, independent reproduction, and permanent archival.%
+}
+
+\hcbipair{%
+本文第~\ref{sec:design} 节给出设计目标与证据模型，第~\ref{sec:workflow} 节描述工作流各阶段，第~\ref{sec:results} 节报告\textit{大肠杆菌} K-12 pilot 的固定结果，第~\ref{sec:reproducibility} 节说明复现途径与核验记录，第~\ref{sec:discussion} 节讨论贡献边界与局限，第~\ref{sec:conclusion} 节作结。%
+}{%
+Section~\ref{sec:design} states the design goals and evidence model, Section~\ref{sec:workflow} describes the workflow stages, Section~\ref{sec:results} reports the fixed results of the \textit{E.~coli} K-12 pilot, Section~\ref{sec:reproducibility} explains the reproduction path and verification record, Section~\ref{sec:discussion} discusses the claim boundary and limitations, and Section~\ref{sec:conclusion} concludes.%
+}

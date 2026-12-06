@@ -57,13 +57,14 @@ def test_paper_makefile_builds_html_and_pdf_without_tracking_outputs() -> None:
     assert "/paper/build/" in ignore
 
 
-def test_bilingual_typst_manuscript_carries_both_languages_and_frozen_metadata() -> None:
-    bibliography = (ROOT / "docs/paper/references.bib").read_text(encoding="utf-8")
+def test_bilingual_latex_manuscript_carries_both_languages_and_frozen_metadata() -> None:
+    bibliography = (ROOT / "docs/paper/bib/references.bib").read_text(encoding="utf-8")
     bibliography_keys = set(re.findall(r"@[A-Za-z]+\{([^,]+),", bibliography))
     required_citations = {
         "teufel2023graphpart",
         "ferrerflorensa2024spanseq",
         "joeres2025datasail",
+        "fu2012cdhit",
         "steinegger2017mmseqs2",
         "uniprot2025",
         "lin2023esm2",
@@ -72,27 +73,56 @@ def test_bilingual_typst_manuscript_carries_both_languages_and_frozen_metadata()
         "proteinsplitaudit",
     }
 
-    manuscript = (ROOT / "docs/paper/paper.typ").read_text(encoding="utf-8")
-    assert "@preview/elegant-paper:0.1.0" in manuscript
+    main_tex = (ROOT / "docs/paper/main.tex").read_text(encoding="utf-8")
+    assert "theme=apple" in main_tex
+    assert "style/healthcard" in main_tex
+    assert (ROOT / "docs/paper/style/healthcard.sty").is_file()
+
+    section_files = sorted((ROOT / "docs/paper/sections").glob("*.tex"))
+    figure_files = sorted((ROOT / "docs/paper/figures").glob("*.tex"))
+    assert section_files
+    assert (ROOT / "docs/paper/figures/fig_workflow.tex").is_file()
+    assert (ROOT / "docs/paper/figures/fig_macro_f1.tex").is_file()
+    assert (ROOT / "docs/paper/figures/fig_gaps.tex").is_file()
+
+    manuscript = "\n".join(
+        [main_tex]
+        + [path.read_text(encoding="utf-8") for path in section_files]
+        + [path.read_text(encoding="utf-8") for path in figure_files]
+    )
     assert "Aria Chen" in manuscript
     assert "Jiajie Chen" in manuscript
     assert "陈佳杰" in manuscript
-    assert "Hangzhou No.11 High School" in manuscript
-    assert "杭州市第十一中学" in manuscript
+    assert "Independent Researcher" in manuscript
+    assert "独立研究者" in manuscript
     assert "ariakage233@gmail.com" in manuscript
     assert "0009-0001-6214-219X" in manuscript
-    assert "../../results/released/v0.6.0/figures/macro_f1_by_split.pdf" in manuscript
-    assert "../../results/released/v0.6.0/figures/generalization_gap.pdf" in manuscript
+    for removed in (
+        "Hangzhou No.11 High School",
+        "杭州市第十一中学",
+        "八丈井",
+        "Bazhangjing",
+    ):
+        assert removed not in manuscript
+        assert removed not in (ROOT / "paper/paper.md").read_text(encoding="utf-8")
+        assert removed not in (ROOT / "paper/jors/paper.md").read_text(encoding="utf-8")
+        assert removed not in (ROOT / "paper/joss/paper.tex").read_text(encoding="utf-8")
     assert "\N{EM DASH}" not in manuscript
     assert "\N{EN DASH}" not in manuscript
-    assert required_citations <= set(re.findall(r"@([A-Za-z][A-Za-z0-9]+)", manuscript))
+
+    cited_keys = {
+        key.strip()
+        for group in re.findall(r"\\cite\{([^}]+)\}", manuscript)
+        for key in group.split(",")
+    }
+    assert required_citations <= cited_keys
 
     cjk_count = sum(1 for char in manuscript if "\u4e00" <= char <= "\u9fff")
     latin_words = len(re.findall(r"[A-Za-z]{4,}", manuscript))
     assert cjk_count >= 2000
     assert latin_words >= 600
     for heading in ("Introduction", "Workflow", "Results", "Conclusion"):
-        assert f"({heading})" in manuscript
+        assert f"{{{heading}}}" in manuscript
 
     assert required_citations <= bibliography_keys
     assert "/docs/paper/build/" in (ROOT / ".gitignore").read_text(encoding="utf-8")
@@ -131,7 +161,8 @@ def test_readiness_record_does_not_fabricate_submission_completion() -> None:
     assert readiness["completed"]["public_synthetic_demo_present"] is True
     assert readiness["completed"]["author_affiliation_confirmed"] is True
     assert readiness["completed"]["corresponding_author_metadata_confirmed"] is True
-    assert readiness["completed"]["bilingual_typst_manuscript_present"] is True
+    assert readiness["completed"]["bilingual_latex_manuscript_present"] is True
+    assert readiness["completed"]["tech_report_template_pinned"] is True
     assert readiness["blocked"]["target_journal"] == "Journal of Open Research Software (JORS)"
     assert readiness["blocked"]["correspondence_postal_address_if_required"] is None
     assert readiness["blocked"]["independent_human_reproduction"] is True

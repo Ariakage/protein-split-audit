@@ -1,0 +1,50 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% figures/logos.tex -- Pure-TikZ Vector Brand Marks (100% pdfLaTeX / arXiv Safe)
+%% Adapts automatically to the active theme palette (theme=apple by default).
+%% =============================================================================
+
+%% Project Logo (18pt height): Isolated graph components separated by an audit boundary
+\newcommand{\psauditprojectlogo}{%
+  \begin{tikzpicture}[baseline=0.3ex]
+    \fill[hcPrimarySoft, rounded corners=4.5pt] (0,0) rectangle (18pt,18pt);
+    \draw[hcPrimaryBorder, line width=0.5pt, rounded corners=4.5pt] (0,0) rectangle (18pt,18pt);
+    % Left connected component (Train)
+    \draw[hcPrimaryDeep, line width=0.85pt] (4.2pt,12.5pt) -- (6.8pt,6.2pt);
+    \fill[hcPrimaryDeep] (4.2pt,12.5pt) circle (1.55pt);
+    \fill[hcPrimaryDeep] (6.8pt,6.2pt) circle (1.55pt);
+    % Dashed audit boundary
+    \draw[hcMuted, line width=0.65pt, densely dashed] (9.2pt,2.8pt) -- (9.2pt,15.2pt);
+    % Right isolated component (Test)
+    \draw[hcAccentDeep, line width=0.85pt] (12.0pt,11.6pt) -- (14.2pt,5.8pt);
+    \fill[hcAccent] (12.0pt,11.6pt) circle (1.55pt);
+    \fill[hcAccent] (14.2pt,5.8pt) circle (1.55pt);
+    \node[anchor=west, font=\sffamily\bfseries\fontsize{8.1}{9}\selectfont, text=hcPrimaryDark, inner sep=0pt]
+      at (22pt, 9pt) {ProteinSplitAudit};
+  \end{tikzpicture}%
+}
+
+%% Secondary Badge (18pt height): Independent / Open Audit mark
+\newcommand{\psauditorglogo}{%
+  \begin{tikzpicture}[baseline=0.3ex]
+    \fill[hcCanvas, rounded corners=4.5pt] (0,0) rectangle (18pt,18pt);
+    \draw[hcLine, line width=0.5pt, rounded corners=4.5pt] (0,0) rectangle (18pt,18pt);
+    % Minimal audit shield / verification check
+    \draw[hcPrimaryDeep, line width=0.95pt, line cap=round, line join=round]
+      (5.2pt,9.2pt) -- (7.9pt,6.4pt) -- (13.2pt,12.2pt);
+    \node[anchor=west, font=\sffamily\bfseries\fontsize{7.6}{9}\selectfont, text=hcMuted, inner sep=0pt]
+      at (22pt, 9pt) {Open Audit};
+  \end{tikzpicture}%
+}
+
+%% Inner-Page 10pt Monochrome Miniature Logo (Pages 2+ Top-Left Running Header)
+\newcommand{\psauditheaderlogo}{%
+  \begin{tikzpicture}[baseline=0.15ex]
+    \draw[hcMuted, line width=0.6pt, rounded corners=2.2pt] (0,0) rectangle (10pt,10pt);
+    \fill[hcMuted] (2.8pt,6.8pt) circle (0.9pt);
+    \fill[hcMuted] (2.8pt,3.2pt) circle (0.9pt);
+    \draw[hcMuted, line width=0.55pt] (2.8pt,6.8pt) -- (2.8pt,3.2pt);
+    \draw[hcMuted, line width=0.55pt, densely dashed] (5.0pt,1.8pt) -- (5.0pt,8.2pt);
+    \fill[hcMuted] (7.2pt,5.0pt) circle (0.95pt);
+  \end{tikzpicture}%
+}

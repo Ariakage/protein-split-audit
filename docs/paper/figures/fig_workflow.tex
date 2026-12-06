@@ -1,0 +1,102 @@
+%% SPDX-License-Identifier: CC-BY-4.0
+%% =============================================================================
+%% figures/fig_workflow.tex -- 12-Stage Hash-Linked Audit Workflow (Pure TikZ)
+%% =============================================================================
+\begin{figure*}[t]
+  \centering
+  \begin{hcframecard}
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      >=Latex,
+      node distance=0.40cm,
+      stage/.style={
+        rectangle, rounded corners=5pt,
+        minimum width=2.55cm, minimum height=1.18cm,
+        align=center, inner xsep=4pt, inner ysep=4pt,
+        fill=hcCanvas, draw=hcLine, line width=0.65pt,
+        font=\sffamily
+      },
+      gatestage/.style={
+        stage,
+        fill=hcPrimarySoft, draw=hcPrimary, line width=0.95pt
+      },
+      pubstage/.style={
+        stage,
+        fill=hcAccentBg, draw=hcAccentBorder, line width=0.8pt
+      },
+      flow/.style={
+        ->, line width=0.85pt, color=hcMuted, shorten >=1.5pt, shorten <=1.5pt
+      }
+    ]
+      %% Helper macro for compact two-line stage nodes
+      \newcommand{\stlabel}[2]{%
+        {\bfseries\fontsize{7.4}{8.8}\selectfont\color{hcPrimaryDark}#1}\\[1.5pt]%
+        {\fontsize{6.3}{7.6}\selectfont\color{hcMuted}#2}%
+      }
+
+      %% Row 1: Stages 1 -> 6 (left to right)
+      \node[stage] (s1) at (0, 0) {%
+        \stlabel{\hcifzh{1. 来源抓取}\hcifen{1. Source capture}\hcifbi{1. 来源抓取}}{UniProtKB 2026\_02}};
+      \node[stage] (s2) at (2.98, 0) {%
+        \stlabel{\hcifzh{2. 候选过滤}\hcifen{2. Candidate filter}\hcifbi{2. 候选过滤}}{EC, 20 AA, 50--1000}};
+      \node[stage] (s3) at (5.96, 0) {%
+        \stlabel{\hcifzh{3. 精确去重}\hcifen{3. Exact dedup}\hcifbi{3. 精确去重}}{\hcifzh{冲突组整组拒绝}\hcifen{conflicts rejected}\hcifbi{conflicts rejected}}};
+      \node[stage] (s4) at (8.94, 0) {%
+        \stlabel{\hcifzh{4. 队列选择}\hcifen{4. Cohort select}\hcifbi{4. 队列选择}}{\hcifzh{5 类, 上限 250, 种子 42}\hcifen{5 cls, cap 250, s=42}\hcifbi{5 cls, cap 250, s=42}}};
+      \node[stage] (s5) at (11.92, 0) {%
+        \stlabel{\hcifzh{5. 相似搜索}\hcifen{5. MMseqs2 search}\hcifbi{5. MMseqs2 搜索}}{\hcifzh{冻结参数 18-8cc5c}\hcifen{frozen 18-8cc5c}\hcifbi{frozen 18-8cc5c}}};
+      \node[stage] (s6) at (14.90, 0) {%
+        \stlabel{\hcifzh{6. 连通分量}\hcifen{6. Components}\hcifbi{6. 连通分量}}{70\% / 50\% / 30\% id}};
+
+      %% Row 2: Stages 7 -> 12 (right to left)
+      \node[stage] (s7) at (14.90, -2.05) {%
+        \stlabel{\hcifzh{7. 分组划分}\hcifen{7. Grouped splits}\hcifbi{7. 分组划分}}{\hcifzh{嵌套 + 随机对照}\hcifen{nested + Random}\hcifbi{nested + Random}}};
+      \node[stage] (s8) at (11.92, -2.05) {%
+        \stlabel{\hcifzh{8. 边界审计}\hcifen{8. Boundary audit}\hcifbi{8. 边界审计}}{\hcifzh{Test 查仅 Train 库}\hcifen{Test vs. Train DB}\hcifbi{Test vs. Train DB}}};
+      \node[stage] (s9) at (8.94, -2.05) {%
+        \stlabel{\hcifzh{9. 冻结基线}\hcifen{9. Baselines}\hcifbi{9. 冻结基线}}{\hcifzh{仅训练集拟合}\hcifen{Train-only fitting}\hcifbi{Train-only fitting}}};
+      \node[gatestage] (s10) at (5.96, -2.05) {%
+        {\bfseries\fontsize{7.4}{8.8}\selectfont\color{hcPrimaryDeep}\hcifzh{10. 测试集闸门}\hcifen{10. Test gate}\hcifbi{10. 测试集闸门}}\\[1.5pt]%
+        {\fontsize{6.3}{7.6}\selectfont\color{hcPrimaryDark}\hcifzh{证明绑定, 限 2 会话}\hcifen{attestation, 2 sessions}\hcifbi{attestation, 2 sessions}}};
+      \node[stage] (s11) at (2.98, -2.05) {%
+        \stlabel{\hcifzh{11. 精确重放}\hcifen{11. Exact replay}\hcifbi{11. 精确重放}}{\hcifzh{逐字节一致校验}\hcifen{byte-identical check}\hcifbi{byte-identical check}}};
+      \node[pubstage] (s12) at (0, -2.05) {%
+        \stlabel{\hcifzh{12. 聚合发布}\hcifen{12. Publication}\hcifbi{12. 聚合发布}}{\hcifzh{仅聚合, 白名单过滤}\hcifen{aggregate allowlist}\hcifbi{aggregate allowlist}}};
+
+      %% Flow arrows
+      \draw[flow] (s1) -- (s2);
+      \draw[flow] (s2) -- (s3);
+      \draw[flow] (s3) -- (s4);
+      \draw[flow] (s4) -- (s5);
+      \draw[flow] (s5) -- (s6);
+      \draw[flow] (s6) -- (s7);
+      \draw[flow] (s7) -- (s8);
+      \draw[flow] (s8) -- (s9);
+      \draw[flow] (s9) -- (s10);
+      \draw[flow] (s10) -- (s11);
+      \draw[flow] (s11) -- (s12);
+
+      %% Bottom SHA-256 hash-chain bar
+      \draw[hcPrimaryBorder, line width=0.85pt, densely dashed] (-1.28, -3.12) -- (16.18, -3.12);
+      \foreach \n in {s12, s11, s10, s9, s8, s7} {
+        \draw[hcLine, line width=0.55pt, dotted] (\n.south) -- (\n.south |- 0,-3.12);
+        \fill[hcPrimaryDeep] (\n.south |- 0,-3.12) circle (1.4pt);
+      }
+      \node[
+        fill=hcSurface, rounded corners=3.5pt, inner xsep=7pt, inner ysep=2.2pt,
+        font=\sffamily\fontsize{7.0}{8.4}\selectfont\color{hcMuted}
+      ] at (7.45, -3.12) {%
+        \hcbi{SHA-256 哈希相连的 manifest、attestation 与访问 ledger 绑定全部 12 个阶段}{SHA-256 hash-linked manifests, attestations, and access ledgers bind all 12 stages}%
+      };
+    \end{tikzpicture}%
+    }
+  \end{hcframecard}
+  \hcbicaption{%
+    ProteinSplitAudit 十二阶段工作流概览。SHA-256 哈希相连的 manifest 与 attestation 绑定每个阶段；蓝色高亮的第 10 阶段测试集闸门授权之后，才允许将测试标签与已封存预测连接。%
+  }{%
+    Overview of the twelve-stage ProteinSplitAudit workflow. SHA-256 hash-linked manifests and attestations bind every stage; Test labels may be joined to sealed predictions only after the highlighted Test gate (Stage 10).%
+  }
+  \Description{Twelve-stage flowchart arranged in two rows connected by arrows and anchored to a SHA-256 hash chain bar: Source capture, Candidate filter, Exact dedup, Cohort select, MMseqs2 search, Components, Grouped splits, Boundary audit, Baselines, highlighted Test gate, Exact replay, and Publication.}
+  \label{fig:workflow}
+\end{figure*}

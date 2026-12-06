@@ -9,20 +9,24 @@ reopen Test or change the released pilot results. The v0.6.0 release adds a pres
 post-Test analysis and robustness audit over the frozen v0.5.0 predictions.
 
 The release publishes aggregate results for a 442-protein, five-class *E. coli* K-12 pilot. It is
-not a general protein benchmark. Protein sequences, accessions, record-level predictions,
-embeddings, fitted models, caches, and run logs remain local and untracked.
+not a general protein benchmark. From v0.2.0 onward, protein sequences, accessions, record-level
+predictions, embeddings, fitted models, caches, and run logs remain local and untracked (the sole
+historical exception is the quarantined, sequence-free legacy v0.1.0 alias audit at
+`results/released/v0.1.0/legacy/pilot.deduplication.json`).
 
 ## v0.7.0 release
 
-v0.7.0 ships a deterministic offline synthetic demonstration (`psaudit demo run`), a bilingual
-Typst manuscript draft with a number cross-check script, public governance, security, and
-independent-reproduction documentation, and a submission readiness checklist. It does not change
-pipeline behavior or touch the frozen v0.6.0 artifacts. An independent
-third-party reproduction from a clean checkout of tag v0.7.0 exists
-(GitHub issue #7), and the software archive DOI (`10.5281/zenodo.22164608`)
-has been deposited; journal submission remains blocked on venue selection
-and the six-month public-history requirement. See `paper/readiness.yaml`
-and `docs/releases/v0.7.0.md`.
+v0.7.0 added a deterministic offline synthetic demonstration (`psaudit demo run`), manuscript
+drafts (now maintained as a single-source English/Chinese LaTeX manuscript in `docs/paper/`, a
+JORS submission draft in `paper/jors/`, and a JOSS draft in `paper/`) with a direct-parsing number
+cross-check script, public governance, security, and independent-reproduction documentation, and a
+submission readiness checklist. It does not change pipeline behavior or touch the frozen v0.6.0
+artifacts. An independent third-party reproduction from a clean checkout of tag v0.7.0 exists
+(GitHub issue #7), the software archive DOI (`10.5281/zenodo.22164608`) has been deposited, and the
+Journal of Open Research Software (JORS) has been selected as the first journal submission venue;
+submission remains blocked on the maintainer pre-submission checklist in `paper/jors/README.md`,
+while JOSS remains gated on its six-month public-history requirement. See `paper/readiness.yaml`,
+`docs/venue_assessment.md`, and `docs/releases/v0.7.0.md`.
 
 ## v0.6.0 post-Test analysis
 
@@ -234,8 +238,9 @@ are in `docs/protocols/v0.5.0-frozen-test-evaluation.md`. The frozen ESM-2 proto
 workflow, while `docs/data_card.md` describes the pilot's scope and limitations. Release-specific
 identities are summarized in `docs/releases/v0.6.0.md`, and the v0.7.0 release metadata is in
 `docs/releases/v0.7.0.md`. The intended methods-paper claims and
-submission blockers are tracked in `docs/methods_paper_scope.md`. Bilingual English and Chinese
-Typst manuscript sources and build instructions are in `docs/paper/`.
+submission blockers are tracked in `docs/methods_paper_scope.md`. Single-source English and
+Chinese LaTeX manuscript sources (AkaTechReport `theme=apple`) and build instructions are in
+`docs/paper/`.
 
 ## Data, licenses, and citation
 
