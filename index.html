@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProteinSplitAudit — Methods Preprint</title>
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --line: #d2d2d7;
+      --blue: #0071e3;
+      --blue-hover: #0066cc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 720px;
+      margin: 56px auto;
+      padding: 0 24px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+    .subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .author {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 24px;
+    }
+    .author strong { color: var(--ink); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 980px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: #e8e8ed; }
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 20px 22px;
+      font-size: 14px;
+    }
+    .card h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .card p { margin: 0; }
+    .meta {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta a { color: var(--blue-hover); text-decoration: none; }
+    .meta a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Methods Preprint &middot; v0.7.0 &middot; 2026-12-06</div>
+    <h1>ProteinSplitAudit: A Protocol-Driven Workflow for Auditable Similarity-Aware Evaluation of Protein Classifiers</h1>
+    <p class="subtitle">A Hash-Linked Evidence Chain from Source Bytes to Public Aggregates with a Bounded <em>E. coli</em> K-12 Pilot</p>
+    <p class="author"><strong>Aria Chen</strong> &middot; Independent Researcher, Hangzhou, Zhejiang, China &middot; ORCID: <a href="https://orcid.org/0009-0001-6214-219X">0009-0001-6214-219X</a></p>
+    <div class="actions">
+      <a class="btn btn-primary" href="paper.pdf">Read Manuscript PDF (7 pages)</a>
+      <a class="btn btn-secondary" href="https://github.com/Ariakage/protein-split-audit">Code Repository</a>
+      <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.22164608">Zenodo Archive (v0.7.0)</a>
+      <a class="btn btn-secondary" href="https://github.com/Ariakage/protein-split-audit/issues/7">Independent Reproduction (#7)</a>
+    </div>
+    <section class="card">
+      <h2>Abstract</h2>
+      <p>ProteinSplitAudit is an open-source Python workflow that keeps similarity-aware evaluation lineage in reviewable, SHA-256 hash-linked artifacts covering source capture, candidate filtering, exact-sequence conflict handling, deterministic cohort selection, MMseqs2 search, connected similarity components, grouped splits, boundary audits, frozen baseline evaluation, controlled Test access, exact replay, and aggregate-only publication. Demonstrated on a bounded 442-enzyme <em>Escherichia coli</em> K-12 pilot across five EC level-2 classes, all three grouped splits (C70, C50, C30) contain zero component crossings and zero matching-threshold Test-to-Train violations under the frozen MMseqs2 predicate, and all 21 prespecified Random-minus-cluster Macro-F1 intervals include zero.</p>
+    </section>
+    <p class="meta">Direct PDF link: <a href="paper.pdf">https://ariakage.github.io/protein-split-audit/paper.pdf</a> &middot; Source commit on <code>main</code>: <code>ab00ba6</code> &middot; License: Apache-2.0 (code) / CC-BY-4.0 (manuscript).</p>
+  </main>
+</body>
+</html>
